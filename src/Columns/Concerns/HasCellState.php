@@ -88,6 +88,9 @@ trait HasCellState
         return $this->cachedState[$recordKey] = $this->resolveState();
     }
 
+    /**
+     * @internal
+     */
     protected function resolveState(): mixed
     {
         $state = ($this->getStateUsing !== null)

@@ -39,7 +39,7 @@ trait HasBulkActions
     /**
      * @var list<object|array<string, mixed>>|list<string>|null
      */
-    private ?array $cachedSelectedTableRecords = null;
+    protected ?array $cachedSelectedTableRecords = null;
 
     /**
      * Enumerated group keys by group, the blank group under `"\0"` since null is
@@ -518,7 +518,7 @@ trait HasBulkActions
      * the selectability callback has to reach the query itself — otherwise a
      * DQL bulk write would touch rows the table refuses to let the user select.
      */
-    private function constrainQueryToSelectableTableRecords(QueryBuilder $query): void
+    protected function constrainQueryToSelectableTableRecords(QueryBuilder $query): void
     {
         $table = $this->getTable();
 

@@ -26,7 +26,7 @@ trait HasRecordClasses
     }
 
     /**
-     * A string, a list or a conditional map — whatever `classes()` flattens, in
+     * A string, a list or a conditional map — whatever `sy_classes()` flattens, in
      * the row's class list after ours, so a record class appends rather than
      * clobbers.
      *

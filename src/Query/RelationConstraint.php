@@ -8,6 +8,9 @@ use Doctrine\ORM\QueryBuilder;
 use LogicException;
 use Sylament\Schemas\Identity\IdentifierConstraint;
 
+/**
+ * @internal
+ */
 final class RelationConstraint
 {
     /**

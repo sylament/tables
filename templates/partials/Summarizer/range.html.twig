@@ -3,14 +3,18 @@
 {% set from = state[0] ?? null %}
 {% set to = state[1] ?? null %}
 
-<div {{ attrs({class: 'sy sy-ta-range-summary'}, component.getExtraAttributes) }}>
-    {%- if label is filled -%}
-        <span {{ attrs({
-            class: classes('sy-ta-range-summary-label', {'sy-sr-only': component.isLabelHidden}),
-        }) }}>{{ label }}</span>
+<div {{ sy_attrs({class: 'sy sy-ta-range-summary'}, component.getExtraAttributes) }}>
+    {%- if label is sy_filled -%}
+        {%- block summarizer_label -%}
+            <span {{ sy_attrs({
+                class: sy_classes('sy-ta-range-summary-label', {'sy-sr-only': component.isLabelHidden}),
+            }) }}>{{ label }}</span>
+        {%- endblock summarizer_label -%}
     {%- endif -%}
 
-    {%- if from is filled or to is filled -%}
-        <span>{{ from }}{% if from is filled and to is filled %} - {% endif %}{{ to }}</span>
+    {%- if from is sy_filled or to is sy_filled -%}
+        {%- block summarizer_state -%}
+            <span>{{ from }}{% if from is sy_filled and to is sy_filled %} - {% endif %}{{ to }}</span>
+        {%- endblock summarizer_state -%}
     {%- endif -%}
 </div>

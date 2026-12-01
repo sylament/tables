@@ -1,5 +1,5 @@
 import { Controller } from "@hotwired/stimulus";
-import { resolveLiveHost } from "../utils/live_host.js";
+import { resolveLiveHost } from "@sylament/support";
 const DRAFT_MODEL = "tableDeferredColumns";
 const APPLY_ACTION = "applyTableColumnManager";
 const ITEM_KEY_SEPARATOR = "::";

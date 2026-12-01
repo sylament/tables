@@ -1,5 +1,5 @@
 import { Controller } from "@hotwired/stimulus";
-import { resolveLiveHost } from "../utils/live_host.js";
+import { resolveLiveHost } from "@sylament/support";
 const UPDATE_ACTION = "updateTableColumnState";
 const LOADING_CLASS = "sy-loading";
 const CONTROL_SELECTOR = "input, select";

@@ -32,10 +32,10 @@ trait HasColumnManager
     public array $tableDeferredColumns = [];
 
     /** @var list<array{type: string, name: string, isToggled: bool, isToggledHiddenByDefault: bool|null}>|null */
-    private ?array $cachedDefaultTableColumnState = null;
+    protected ?array $cachedDefaultTableColumnState = null;
 
     /** @var array<string, bool>|null */
-    private ?array $tableColumnsToggleStateByName = null;
+    protected ?array $tableColumnsToggleStateByName = null;
 
     /**
      * Seeds the applied state from the session, or from the definition where
@@ -191,6 +191,8 @@ trait HasColumnManager
      * toggle and, while columns are reorderable, the order. The table's own
      * column order follows the state whenever it may be reordered, so a reset
      * or an order restored by hand renders in the declared order again.
+     *
+     * @internal
      */
     protected function syncTableColumnState(): void
     {
@@ -204,6 +206,12 @@ trait HasColumnManager
     }
 
     /**
+     * Syncs the applied bag or the draft; a reordered draft other than the applied
+     * bag gets the declared items it lacks itself, since
+     * {@see getNewDefaultColumnStateItems()} reads the applied bag as Filament's does.
+     *
+     * @internal
+     *
      * @param list<array{type: string, name: string, isToggled: bool, isToggledHiddenByDefault: bool|null}> $state
      *
      * @return list<array{type: string, name: string, isToggled: bool, isToggledHiddenByDefault: bool|null}>
@@ -216,20 +224,20 @@ trait HasColumnManager
             $synced = [];
 
             foreach ($state as $item) {
-                $match = self::findMatchingTableColumnStateItem($item, $default);
+                $match = $this->findMatchingTableColumnStateItem($item, $default);
 
                 if ($match !== null) {
-                    $synced[] = self::syncTableColumnStateItemAttributes($item, $match);
+                    $synced[] = $this->syncTableColumnStateItemAttributes($item, $match);
                 }
             }
 
-            return [...$synced, ...self::getNewDefaultColumnStateItems($state, $default)];
+            return [...$synced, ...($state === $this->tableColumns ? $this->getNewDefaultColumnStateItems($default) : $this->getDefaultColumnStateItemsMissingFrom($state, $default))];
         }
 
-        return array_map(static function (array $item) use ($state): array {
-            $stored = self::findMatchingTableColumnStateItem($item, $state);
+        return array_map(function (array $item) use ($state): array {
+            $stored = $this->findMatchingTableColumnStateItem($item, $state);
 
-            return $stored === null ? $item : self::syncTableColumnStateItemAttributes($stored, $item);
+            return $stored === null ? $item : $this->syncTableColumnStateItemAttributes($stored, $item);
         }, $default);
     }
 
@@ -281,7 +289,7 @@ trait HasColumnManager
     /**
      * @return array<string, bool>
      */
-    private function getTableColumnsToggleStateByName(): array
+    protected function getTableColumnsToggleStateByName(): array
     {
         if ($this->tableColumnsToggleStateByName !== null) {
             return $this->tableColumnsToggleStateByName;
@@ -307,9 +315,9 @@ trait HasColumnManager
      */
     private function isReorderedTableColumnState(array $state): bool
     {
-        $stored = self::flattenTableColumnStateItems($state);
+        $stored = $this->flattenTableColumnStateItems($state);
         $declared = array_values(array_filter(
-            self::flattenTableColumnStateItems($this->getDefaultTableColumnState()),
+            $this->flattenTableColumnStateItems($this->getDefaultTableColumnState()),
             static fn (string $key): bool => in_array($key, $stored, true),
         ));
 
@@ -321,7 +329,7 @@ trait HasColumnManager
      *
      * @return list<string>
      */
-    private static function flattenTableColumnStateItems(array $items): array
+    protected function flattenTableColumnStateItems(array $items): array
     {
         return array_map(static fn (array $item): string => $item['type'] . ':' . $item['name'], $items);
     }
@@ -337,7 +345,7 @@ trait HasColumnManager
      *
      * @return array{type: string, name: string, isToggled: bool, isToggledHiddenByDefault: bool|null}
      */
-    private static function syncTableColumnStateItemAttributes(array $item, array $default): array
+    protected function syncTableColumnStateItemAttributes(array $item, array $default): array
     {
         if ($default['isToggledHiddenByDefault'] === null) {
             $item['isToggled'] = true;
@@ -356,7 +364,7 @@ trait HasColumnManager
      *
      * @return array{type: string, name: string, isToggled: bool, isToggledHiddenByDefault: bool|null}|null
      */
-    private static function findMatchingTableColumnStateItem(array $item, array $items): ?array
+    protected function findMatchingTableColumnStateItem(array $item, array $items): ?array
     {
         foreach ($items as $candidate) {
             if ($candidate['type'] === $item['type'] && $candidate['name'] === $item['name']) {
@@ -368,14 +376,26 @@ trait HasColumnManager
     }
 
     /**
+     * The declared items the applied bag lacks, appended after its own when it is reordered.
+     *
+     * @param list<array{type: string, name: string, isToggled: bool, isToggledHiddenByDefault: bool|null}> $defaultState
+     *
+     * @return list<array{type: string, name: string, isToggled: bool, isToggledHiddenByDefault: bool|null}>
+     */
+    protected function getNewDefaultColumnStateItems(array $defaultState): array
+    {
+        return $this->getDefaultColumnStateItemsMissingFrom($this->tableColumns, $defaultState);
+    }
+
+    /**
      * @param list<array{type: string, name: string, isToggled: bool, isToggledHiddenByDefault: bool|null}> $state
      * @param list<array{type: string, name: string, isToggled: bool, isToggledHiddenByDefault: bool|null}> $default
      *
      * @return list<array{type: string, name: string, isToggled: bool, isToggledHiddenByDefault: bool|null}>
      */
-    private static function getNewDefaultColumnStateItems(array $state, array $default): array
+    private function getDefaultColumnStateItemsMissingFrom(array $state, array $default): array
     {
-        $existing = self::flattenTableColumnStateItems($state);
+        $existing = $this->flattenTableColumnStateItems($state);
 
         return array_values(array_filter($default, static fn (array $item): bool => !in_array($item['type'] . ':' . $item['name'], $existing, true)));
     }

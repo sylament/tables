@@ -3,31 +3,35 @@
 {% set isDisabled = component.isDisabled %}
 {% set tooltip = component.getTooltip(component.getState) %}
 {% set label = component.getLabel %}
-{% set ariaLabel = label|plain_text|trim ?: null %}
+{% set ariaLabel = label|sy_plain_text|trim ?: null %}
 
-<div {{ attrs({
+<div {{ sy_attrs({
     class: [
         'sy',
         'sy-ta-checkbox',
         component.getAlignmentClass,
         component.isInline ? 'sy-inline' : null,
     ],
-    title: (tooltip is markup ? tooltip|striptags : tooltip) ?: null,
+    title: (tooltip is sy_markup ? tooltip|striptags : tooltip) ?: null,
 }, component.getExtraAttributes, stimulus_controller('sylament--tables--editable-cell', {
     column: component.getName,
     record: component.getRecordKey ?? '',
     state: state,
 })) }}>
-    <input {{ attrs({
-        type: 'checkbox',
-        class: 'sy-checkbox',
-        'aria-label': ariaLabel,
-        'aria-invalid': error is not null ? true : null,
-        checked: state == '1',
-        disabled: isDisabled,
-    }, component.getExtraInputAttributes, stimulus_action('sylament--tables--editable-cell', 'commit', 'change')) }}>
+    {% block checkbox_column_control %}
+        <input {{ sy_attrs({
+            type: 'checkbox',
+            class: 'sy-checkbox',
+            'aria-label': ariaLabel,
+            'aria-invalid': error is not null ? true : null,
+            checked: state == '1',
+            disabled: isDisabled,
+        }, component.getExtraInputAttributes, stimulus_action('sylament--tables--editable-cell', 'commit', 'change')) }}>
+    {% endblock checkbox_column_control %}
 
     {% if error is not null %}
-        <p class="sy-ta-cell-error">{{ error.message }}</p>
+        {% block checkbox_column_error_message %}
+            <p class="sy-ta-cell-error">{{ error.message }}</p>
+        {% endblock checkbox_column_error_message %}
     {% endif %}
 </div>

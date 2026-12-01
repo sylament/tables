@@ -12,6 +12,8 @@ namespace Sylament\Tables\Query;
  * before it joins anything, search constrains with a correlated `EXISTS` instead
  * of joining at all, and eager loading skips the chain. Nothing downstream of a
  * join may assume the joiner filtered a hop out.
+ *
+ * @internal
  */
 final readonly class Hop
 {

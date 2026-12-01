@@ -26,12 +26,21 @@ class ImageColumn extends Column
 {
     use CanWrap;
 
-    protected string|Closure|null $template = '@SylamentTables/partials/ImageColumn/index.html.twig';
+    protected string $template = '@SylamentTables/partials/ImageColumn/index.html.twig';
 
+    /**
+     * @internal the service `setFilesystemRegistry()` injects
+     */
     protected ?FilesystemRegistry $filesystemRegistry = null;
 
+    /**
+     * @internal
+     */
     protected ?FilesystemOperator $cachedDisk = null;
 
+    /**
+     * @internal
+     */
     protected ?string $cachedDiskName = null;
 
     protected string|Closure|null $diskName = null;
@@ -459,13 +468,14 @@ class ImageColumn extends Column
     }
 
     /**
-     * @return array<string, mixed>
+     * @return array<array-key, mixed>
      */
     public function getExtraTemplateData(): array
     {
         $height = $this->getImageHeight() ?? ($this->isStacked() ? '2rem' : '2.5rem');
 
         return [
+            ...parent::getExtraTemplateData(),
             'height' => $height,
             'width' => $this->getImageWidth() ?? (($this->isCircular() || $this->isSquare()) ? $height : null),
         ];

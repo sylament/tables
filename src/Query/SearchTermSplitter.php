@@ -6,6 +6,9 @@ namespace Sylament\Tables\Query;
 
 use function Sylament\Support\filled;
 
+/**
+ * @internal
+ */
 final class SearchTermSplitter
 {
     /**

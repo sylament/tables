@@ -82,6 +82,9 @@ trait HasColor
         return $state->getColor();
     }
 
+    /**
+     * @internal
+     */
     protected function evaluateColorCondition(Closure $condition, mixed $state): mixed
     {
         return $this->evaluate($condition, [

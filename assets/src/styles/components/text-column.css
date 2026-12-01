@@ -86,7 +86,7 @@
     /* A line clamp sets `display: -webkit-box`, which drops a list item's bullet — so a bulleted
        item keeps `display: list-item` and goes unclamped. */
     &:not(.sy-bulleted li.sy-ta-text-item) {
-        @apply line-clamp-(--sy-line-clamp,none);
+        @apply line-clamp-(--_sy-line-clamp,none);
     }
 
     & a {

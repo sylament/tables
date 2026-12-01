@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Sylament\Tables\Columns;
 
-use Closure;
 use Sylament\Forms\Components\Concerns\HasToggleColors;
 use Sylament\Forms\Components\Concerns\HasToggleIcons;
 use Sylament\Tables\Columns\Concerns\CanBeValidated;
@@ -19,7 +18,7 @@ class ToggleColumn extends Column implements Editable
     use HasToggleColors;
     use HasToggleIcons;
 
-    protected string|Closure|null $template = '@SylamentTables/partials/ToggleColumn/index.html.twig';
+    protected string $template = '@SylamentTables/partials/ToggleColumn/index.html.twig';
 
     protected function setUp(): void
     {
@@ -30,6 +29,9 @@ class ToggleColumn extends Column implements Editable
         $this->constraint(new Type('bool'));
     }
 
+    /**
+     * @internal
+     */
     protected function hasBooleanClientState(): bool
     {
         return true;

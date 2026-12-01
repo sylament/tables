@@ -7,6 +7,9 @@ namespace Sylament\Tables\Query;
 use Doctrine\ORM\QueryBuilder;
 use LogicException;
 
+/**
+ * @internal
+ */
 final class ColumnPathResolver
 {
     public static function resolve(QueryBuilder $query, string $path): string

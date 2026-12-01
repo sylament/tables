@@ -8,6 +8,9 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
 use LogicException;
 
+/**
+ * @internal
+ */
 final class RelationPathResolver
 {
     /**

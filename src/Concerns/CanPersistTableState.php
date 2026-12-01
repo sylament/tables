@@ -25,6 +25,9 @@ use function Sylament\Support\blank;
  */
 trait CanPersistTableState
 {
+    /**
+     * @internal the service `setTableStateRequestStack()` injects
+     */
     protected ?RequestStack $tableStateRequestStack = null;
 
     #[Required]
@@ -92,21 +95,33 @@ trait CanPersistTableState
         return sprintf('sylament.tables.%s_%s', md5(static::class), $suffix);
     }
 
+    /**
+     * @internal
+     */
     protected function persistTableStateToSession(string $suffix, mixed $value): void
     {
         $this->getTableStateSession()?->set($this->getTableSessionKey($suffix), $value);
     }
 
+    /**
+     * @internal
+     */
     protected function readTableSessionState(string $suffix): mixed
     {
         return $this->getTableStateSession()?->get($this->getTableSessionKey($suffix));
     }
 
+    /**
+     * @internal
+     */
     protected function forgetTableSessionState(string $suffix): void
     {
         $this->getTableStateSession()?->remove($this->getTableSessionKey($suffix));
     }
 
+    /**
+     * @internal
+     */
     protected function persistTableSortInSession(): void
     {
         if (!$this->getTable()->persistsSortInSession()) {
@@ -116,6 +131,9 @@ trait CanPersistTableState
         $this->persistTableStateToSession('sort', $this->tableSort);
     }
 
+    /**
+     * @internal
+     */
     protected function persistTableSearchInSession(): void
     {
         if (!$this->getTable()->persistsSearchInSession()) {
@@ -125,6 +143,9 @@ trait CanPersistTableState
         $this->persistTableStateToSession('search', $this->tableSearch);
     }
 
+    /**
+     * @internal
+     */
     protected function persistTableColumnSearchesInSession(): void
     {
         if (!$this->getTable()->persistsColumnSearchesInSession()) {
@@ -134,6 +155,9 @@ trait CanPersistTableState
         $this->persistTableStateToSession('column_search', $this->tableColumnSearches);
     }
 
+    /**
+     * @internal
+     */
     protected function persistTableFiltersInSession(): void
     {
         if (!$this->getTable()->persistsFiltersInSession()) {
@@ -143,6 +167,9 @@ trait CanPersistTableState
         $this->persistTableStateToSession('filters', $this->tableFilters);
     }
 
+    /**
+     * @internal
+     */
     protected function persistTableRecordsPerPageInSession(): void
     {
         if ($this->tableRecordsPerPage === null) {
@@ -156,6 +183,8 @@ trait CanPersistTableState
      * The request the page was loaded with, which is where a query string lives
      * — a live round trip's own request carries the live route's parameters
      * instead, and never the page's.
+     *
+     * @internal
      */
     protected function getTableStateMainRequest(): ?Request
     {

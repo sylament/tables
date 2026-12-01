@@ -7,6 +7,7 @@ namespace Sylament\Tables\Filters;
 use Closure;
 use Sylament\Support\Components\Component;
 use Sylament\Support\Components\Concerns\HasColor;
+use Sylament\Support\Twig\Template;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Twig\Markup;
 
@@ -16,13 +17,13 @@ class Indicator extends Component
 
     protected string $evaluationIdentifier = 'indicator';
 
-    protected string|Markup|TranslatableInterface|Closure $label = '';
+    protected string|Markup|Template|TranslatableInterface|Closure $label = '';
 
     protected bool|Closure $isRemovable = true;
 
     protected string|Closure|null $removeField = null;
 
-    public static function make(string|Markup|TranslatableInterface|Closure $label): static
+    public static function make(string|Markup|Template|TranslatableInterface|Closure $label): static
     {
         $indicator = static::newInstance();
 
@@ -33,7 +34,7 @@ class Indicator extends Component
         return $indicator;
     }
 
-    public function label(string|Markup|TranslatableInterface|Closure $label): static
+    public function label(string|Markup|Template|TranslatableInterface|Closure $label): static
     {
         $this->label = $label;
 
@@ -44,7 +45,7 @@ class Indicator extends Component
     {
         $label = $this->evaluate($this->label);
 
-        return $this->translateText($label);
+        return $this->translateText($this->renderTemplate($label));
     }
 
     public function removable(bool|Closure $condition = true): static

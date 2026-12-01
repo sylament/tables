@@ -1,17 +1,19 @@
-{# Null until the deferred window closes, so every records-touching read below
+{# Null until the lazy-loaded window closes, so every records-touching read below
    stays gated on it — an ungated one queries a table that renders no rows. #}
 {% set records = component.isLoaded ? component.getRecords : null %}
 {% set columns = component.getVisibleColumns %}
 {% set hostId = component.getLiveComponent.getTableHostId %}
+{% set hostClass = component.getLiveComponentClass %}
 {% set isReorderable = component.isReorderable %}
 {% set isReordering = component.isReordering %}
-{% set isDeferred = component.isLazyLoaded %}
+{% set isLazyLoaded = component.isLazyLoaded %}
 {% set pollIntervalMilliseconds = isReordering ? null : component.getPollingIntervalMilliseconds %}
 
 {% set paginator = records is not null ? component.getPaginator : null %}
 {% set footerVisible = paginator and (paginator.getTotalRecordCount is null
     ? (paginator.count > 0 or not paginator.onFirstPage or paginator.hasMorePages)
     : paginator.getTotalRecordCount > 0) %}
+{% set hasPagination = paginator and (paginator.getTotalRecordCount is null ? paginator.count > 0 : paginator.getTotalRecordCount > 0) %}
 {% set sortColumn = component.getSortColumn %}
 {% set sortDirection = component.getSortDirection %}
 {% set isSearchable = component.isSearchable %}
@@ -31,7 +33,7 @@
 {% set filtersApplyAction = filtersChromeVisible ? component.getFiltersApplyAction : null %}
 {% set filtersApplyVisible = filtersApplyAction is not null and filtersApplyAction.isVisible %}
 {% set filtersResetActionPosition = isFilterable ? component.getFiltersResetActionPosition : null %}
-{% set filtersForm = filtersChromeVisible ? renderComponent(component.getLiveComponent.getTableFiltersForm) : null %}
+{% set filtersForm = filtersChromeVisible ? sy_render_component(component.getLiveComponent.getTableFiltersForm) : null %}
 
 {% set hasColumnManager = component.hasColumnManager %}
 {% set columnManagerDropdownVisible = hasColumnManager and component.hasColumnManagerDropdown %}
@@ -56,17 +58,18 @@
 {% set groupCollapsible = group is not null and group.isCollapsible %}
 {% set groupsCollapsed = groupCollapsible and component.areGroupsCollapsedByDefault %}
 {% set groupLabelPrefix = group is not null and group.isTitlePrefixedWithLabel ? group.getLabel : null %}
-{% set groupLabelText = groupLabelPrefix is not empty ? groupLabelPrefix|plain_text ~ '' : null %}
+{% set groupLabelText = groupLabelPrefix is not empty ? groupLabelPrefix|sy_plain_text ~ '' : null %}
 
 {% set filterIndicators = component.getFilterIndicators %}
 {% set removableIndicatorCount = filterIndicators|filter(carrier => carrier.indicator.isRemovable)|length %}
 
 {% set headerActions = isReordering ? [] : component.getHeaderActions|filter(action => action.isVisible) %}
 {% set toolbarActions = isReordering ? [] : component.getToolbarActions|filter(action => action.isVisible) %}
+{% set header = component.getHeader %}
 {% set heading = component.getHeading %}
 {% set description = component.getDescription %}
 {% set headingTag = component.getHeadingTag %}
-{% set headerVisible = heading or description or headerActions is not empty %}
+{% set headerVisible = header or heading or description or headerActions is not empty %}
 {% set headerActionsAdaptive = component.getHeaderActionsPosition is same as(constant('Sylament\\Tables\\Enums\\HeaderActionsPosition::Adaptive')) %}
 {% set toolbarVisible = isSearchable or filtersTriggerVisible or toolbarActions is not empty or isReorderable or hasColumnManager or groupingVisible %}
 
@@ -86,6 +89,8 @@
 
 {% set isStriped = component.isStriped %}
 
+{% set content = component.getContent %}
+
 {% set emptyState = component.getEmptyState %}
 {% set emptyStateIcon = component.getEmptyStateIcon %}
 {% set emptyStateHeadingTag = heading ? component.getHeadingTag(1) : headingTag %}
@@ -103,7 +108,7 @@
 {% set filtersTriggerControl = null %}
 {% if filtersTriggerVisible %}
     {% set filtersTriggerControl %}
-        <span class="sy-ta-filters-trigger">{{ renderComponent(component.getFiltersTriggerAction) }}{{ filtersCountBadge }}</span>
+        <span class="sy-ta-filters-trigger">{{ sy_render_component(component.getFiltersTriggerAction) }}{{ filtersCountBadge }}</span>
     {% endset %}
 {% endif %}
 
@@ -122,7 +127,7 @@
 
 {% set columnManagerTriggerControl = null %}
 {% if hasColumnManager %}
-    {% set columnManagerTriggerControl %}{{ renderComponent(component.getColumnManagerTriggerAction) }}{% endset %}
+    {% set columnManagerTriggerControl %}{{ sy_render_component(component.getColumnManagerTriggerAction) }}{% endset %}
 {% endif %}
 
 {% set columnManagerPanel = null %}
@@ -152,14 +157,14 @@
 {% set groupingFieldsInline = null %}
 {% if groupingVisible %}
     {% set groupSelect %}
-        <select {{ attrs({
+        <select {{ sy_attrs({
             class: 'sy-fo-select',
             'aria-label': 'table.grouping.fields.group.label'|trans(domain: 'sylament-tables'),
         }, stimulus_target('sylament--tables--table', 'groupColumn'), stimulus_action('sylament--tables--table', 'group', 'change')) }}>
-            <option {{ attrs({value: '', selected: groupColumn is null}) }}>-</option>
+            <option {{ sy_attrs({value: '', selected: groupColumn is null}) }}>-</option>
 
             {% for groupOption in groups %}
-                <option {{ attrs({
+                <option {{ sy_attrs({
                     value: groupOption.getId,
                     selected: groupColumn == groupOption.getId,
                 }) }}>{{ groupOption.getLabel }}</option>
@@ -168,12 +173,12 @@
     {% endset %}
 
     {% set directionSelect %}
-        <select {{ attrs({
+        <select {{ sy_attrs({
             class: 'sy-fo-select',
             'aria-label': 'table.grouping.fields.direction.label'|trans(domain: 'sylament-tables'),
         }, stimulus_target('sylament--tables--table', 'groupDirection'), stimulus_action('sylament--tables--table', 'group', 'change')) }}>
-            <option {{ attrs({value: 'asc', selected: groupDirection != 'desc'}) }}>{{ 'table.grouping.fields.direction.options.asc'|trans(domain: 'sylament-tables') }}</option>
-            <option {{ attrs({value: 'desc', selected: groupDirection == 'desc'}) }}>{{ 'table.grouping.fields.direction.options.desc'|trans(domain: 'sylament-tables') }}</option>
+            <option {{ sy_attrs({value: 'asc', selected: groupDirection != 'desc'}) }}>{{ 'table.grouping.fields.direction.options.asc'|trans(domain: 'sylament-tables') }}</option>
+            <option {{ sy_attrs({value: 'desc', selected: groupDirection == 'desc'}) }}>{{ 'table.grouping.fields.direction.options.desc'|trans(domain: 'sylament-tables') }}</option>
         </select>
     {% endset %}
 
@@ -185,7 +190,7 @@
         </label>
 
         {% if not groupingDirectionHidden %}
-            <label {{ attrs({
+            <label {{ sy_attrs({
                 class: 'sy-ta-grouping-settings-field',
                 hidden: groupColumn is null,
             }, stimulus_target('sylament--tables--table', 'groupDirectionField')) }}>
@@ -202,7 +207,7 @@
         </label>
 
         {% if not groupingDirectionHidden %}
-            <label {{ attrs({
+            <label {{ sy_attrs({
                 class: 'sy-ta-grouping-settings-field',
                 hidden: groupColumn is null,
             }, stimulus_target('sylament--tables--table', 'groupDirectionField')) }}>
@@ -214,23 +219,22 @@
     {% endset %}
 {% endif %}
 
-<div {{ attrs({
+<div {{ sy_attrs({
     class: 'sy sy-ta',
-}, isSelectionEnabled or isReorderable or isDeferred or pollIntervalMilliseconds is not null or groupingVisible or group is not null ? stimulus_controller('sylament--tables--table', {
+}, component.getExtraAttributes, isSelectionEnabled or isReorderable or isLazyLoaded or pollIntervalMilliseconds is not null or groupingVisible or group is not null ? stimulus_controller('sylament--tables--table', {
     canTrack: component.canTrackDeselectedRecords,
     pageOnly: component.selectsCurrentPageOnly,
     allSelectableCount: allSelectableCount,
-    deferred: isDeferred,
+    lazyLoaded: isLazyLoaded,
     pollInterval: pollIntervalMilliseconds,
     groupsCollapsedByDefault: component.areGroupsCollapsedByDefault,
-    countMessages: {
-        one: 'table.selection_indicator.selected_count'|trans({count: 1, shown: '__COUNT__'}, domain: 'sylament-tables'),
-        other: 'table.selection_indicator.selected_count'|trans({count: 2, shown: '__COUNT__'}, domain: 'sylament-tables'),
-    },
+    countMessages: component.getSelectedRecordsCountSamples|map(count => 'table.selection_indicator.selected_count'|trans({count: count, shown: '__COUNT__'}, domain: 'sylament-tables')),
+    pluralLocale: component.getSelectedRecordsCountPluralLocale,
+    locale: component.getNumberFormatLocale,
     movedMessage: isReorderable ? 'table.reordering.moved'|trans({label: '__LABEL__', position: '__POSITION__', count: '__COUNT__'}, domain: 'sylament-tables') : null,
 }) : null) }}>
     {% if isReorderable %}
-        <span {{ attrs({
+        <span {{ sy_attrs({
             id: hostId ~ '.table.reorder-status',
             class: 'sy-ta-sr-only',
             role: 'status',
@@ -241,155 +245,215 @@
     {% endif %}
 
     <div class="sy-ta-ctn">
+        {{ sy_render_hook('tables::header.before', scopes: hostClass) }}
+
         {% if headerVisible %}
-            <div {{ attrs({class: classes('sy-ta-header', {'sy-ta-header-adaptive-actions-position': headerActions is not empty and headerActionsAdaptive})}) }}>
-                {% if heading or description %}
-                    <div>
-                        {% if heading %}
-                            <{{ headingTag }} class="sy-ta-header-heading">{{ heading }}</{{ headingTag }}>
-                        {% endif %}
-
-                        {% if description %}
-                            <p class="sy-ta-header-description">{{ description }}</p>
-                        {% endif %}
-                    </div>
-                {% endif %}
-
-                {% if headerActions is not empty %}
-                    <div class="sy-ta-header-actions">
-                        {% for action in headerActions %}
-                            {% set isBulkOnly = action.isBulk is defined
-                                ? action.isBulk
-                                : (action.getExtraDropdownAttributes['data-sy-table-bulk-only'] ?? false) %}
-
-                            {% if isBulkOnly %}
-                                <span {{ attrs({
-                                    'data-sy-table-bulk-only': true,
-                                    hidden: not hasSelection,
-                                }) }}>{{ renderComponent(action) }}</span>
-                            {% else %}
-                                {{ renderComponent(action) }}
-                            {% endif %}
-                        {% endfor %}
-                    </div>
-                {% endif %}
-            </div>
-        {% endif %}
-
-        {% if toolbarVisible %}
-            <div class="sy-ta-header-toolbar">
-                {% if isReorderable or toolbarActions is not empty or groupingVisible %}
-                    <div class="sy-ta-header-toolbar-actions">
-                        {% if isReorderable %}
-                            {{ renderComponent(component.getReorderRecordsTriggerAction(isReordering)) }}
-                        {% endif %}
-
-                        {% for action in toolbarActions %}
-                            {% set isBulkOnly = action.isBulk is defined
-                                ? action.isBulk
-                                : (action.getExtraDropdownAttributes['data-sy-table-bulk-only'] ?? false) %}
-
-                            {% if isBulkOnly %}
-                                <span {{ attrs({
-                                    'data-sy-table-bulk-only': true,
-                                    hidden: not hasSelection,
-                                }) }}>{{ renderComponent(action) }}</span>
-                            {% else %}
-                                {{ renderComponent(action) }}
-                            {% endif %}
-                        {% endfor %}
-
-                        {% if groupingVisible %}
-                            <div {{ attrs({
-                                class: classes('sy-ta-grouping-settings', {
-                                    'sy-ta-grouping-settings-dropdown-on-desktop': groupingInDropdownOnDesktop,
-                                }),
-                            }) }}>
-                                <twig:SylamentSupport:Dropdown placement="bottom-start" :teleport="true" width="20rem">
-                                    <twig:block name="trigger">{{ renderComponent(component.getGroupRecordsTriggerAction) }}</twig:block>
-
-                                    <twig:block name="content">
-                                        <div class="sy-ta-grouping-settings-fields">{{ groupingFieldsDropdown }}</div>
-                                    </twig:block>
-                                </twig:SylamentSupport:Dropdown>
-
-                                {% if not groupingInDropdownOnDesktop %}
-                                    <div class="sy-ta-grouping-settings-fields">{{ groupingFieldsInline }}</div>
+            {% block table_header %}
+                {% if header %}
+                    {{ header }}
+                {% else %}
+                    <div {{ sy_attrs({class: sy_classes('sy-ta-header', {'sy-ta-header-adaptive-actions-position': headerActions is not empty and headerActionsAdaptive})}) }}>
+                        {% if heading or description %}
+                            <div>
+                                {% if heading %}
+                                    <{{ headingTag }} class="sy-ta-header-heading">{{ heading }}</{{ headingTag }}>
                                 {% endif %}
+
+                                {% if description %}
+                                    <p class="sy-ta-header-description">{{ description }}</p>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+
+                        {% if headerActions is not empty %}
+                            <div class="sy-ta-header-actions">
+                                {% for action in headerActions %}
+                                    {% set isBulkOnly = action.isBulk is defined
+                                        ? action.isBulk
+                                        : (action.getExtraDropdownAttributes['data-sy-table-bulk-only'] ?? false) %}
+
+                                    {% if isBulkOnly %}
+                                        <span {{ sy_attrs({
+                                            'data-sy-table-bulk-only': true,
+                                            hidden: not hasSelection,
+                                        }) }}>{{ sy_render_component(action) }}</span>
+                                    {% else %}
+                                        {{ sy_render_component(action) }}
+                                    {% endif %}
+                                {% endfor %}
                             </div>
                         {% endif %}
                     </div>
                 {% endif %}
-
-                <div class="sy-ta-header-toolbar-end">
-                    {% if isSearchable %}
-                        <twig:SylamentTables:SearchField
-                            :placeholder="component.getSearchPlaceholder ?? 'table.fields.search.placeholder'|trans(domain: 'sylament-tables')"
-                            :onBlur="searchOnBlur"
-                            :debounceMs="searchDebounceMs"
-                        />
-                    {% endif %}
-
-                    {% if filtersDropdownVisible %}
-                        <twig:SylamentSupport:Dropdown
-                            class="sy-ta-filters-dropdown"
-                            placement="bottom-end"
-                            :flip="false"
-                            :teleport="true"
-                            :width="component.getFiltersFormWidth"
-                            :maxHeight="component.getFiltersFormMaxHeight"
-                        >
-                            <twig:block name="trigger">{{ filtersTriggerControl }}</twig:block>
-
-                            <twig:block name="content">{{ filtersPanel }}</twig:block>
-                        </twig:SylamentSupport:Dropdown>
-                    {% elseif filtersModalVisible %}
-                        {{ filtersTriggerControl }}
-                    {% endif %}
-
-                    {% if columnManagerDropdownVisible %}
-                        <twig:SylamentSupport:Dropdown
-                            class="sy-ta-col-manager-dropdown"
-                            placement="bottom-end"
-                            :flip="false"
-                            :teleport="true"
-                            :width="component.getColumnManagerWidth"
-                            :maxHeight="component.getColumnManagerMaxHeight"
-                        >
-                            <twig:block name="trigger">{{ columnManagerTriggerControl }}</twig:block>
-
-                            <twig:block name="content">{{ columnManagerPanel }}</twig:block>
-                        </twig:SylamentSupport:Dropdown>
-                    {% elseif columnManagerModalVisible %}
-                        {{ columnManagerTriggerControl }}
-                    {% endif %}
-                </div>
-            </div>
+            {% endblock table_header %}
         {% endif %}
+
+        {{ sy_render_hook('tables::header.after', scopes: hostClass) }}
+
+        {{ sy_render_hook('tables::toolbar.before', scopes: hostClass) }}
+
+        {% if toolbarVisible %}
+            {% block table_toolbar %}
+                <div class="sy-ta-header-toolbar">
+                    {{ sy_render_hook('tables::toolbar.start', scopes: hostClass) }}
+
+                    {% if isReorderable
+                        or toolbarActions is not empty
+                        or groupingVisible
+                        or sy_has_render_hook('tables::toolbar.reorder-trigger.before', scopes: hostClass)
+                        or sy_has_render_hook('tables::toolbar.reorder-trigger.after', scopes: hostClass)
+                        or sy_has_render_hook('tables::toolbar.grouping-selector.before', scopes: hostClass)
+                        or sy_has_render_hook('tables::toolbar.grouping-selector.after', scopes: hostClass) %}
+                        {% block table_toolbar_actions %}
+                            <div class="sy-ta-header-toolbar-actions">
+                                {{ sy_render_hook('tables::toolbar.reorder-trigger.before', scopes: hostClass) }}
+
+                                {% if isReorderable %}
+                                    {% block table_reorder_trigger %}
+                                        {{ sy_render_component(component.getReorderRecordsTriggerAction(isReordering)) }}
+                                    {% endblock table_reorder_trigger %}
+                                {% endif %}
+
+                                {{ sy_render_hook('tables::toolbar.reorder-trigger.after', scopes: hostClass) }}
+
+                                {% for action in toolbarActions %}
+                                    {% set isBulkOnly = action.isBulk is defined
+                                        ? action.isBulk
+                                        : (action.getExtraDropdownAttributes['data-sy-table-bulk-only'] ?? false) %}
+
+                                    {% if isBulkOnly %}
+                                        <span {{ sy_attrs({
+                                            'data-sy-table-bulk-only': true,
+                                            hidden: not hasSelection,
+                                        }) }}>{{ sy_render_component(action) }}</span>
+                                    {% else %}
+                                        {{ sy_render_component(action) }}
+                                    {% endif %}
+                                {% endfor %}
+
+                                {{ sy_render_hook('tables::toolbar.grouping-selector.before', scopes: hostClass) }}
+
+                                {% if groupingVisible %}
+                                    {% block table_grouping_settings %}
+                                        <div {{ sy_attrs({
+                                            class: sy_classes('sy-ta-grouping-settings', {
+                                                'sy-ta-grouping-settings-dropdown-on-desktop': groupingInDropdownOnDesktop,
+                                            }),
+                                        }) }}>
+                                            <twig:SylamentSupport:Dropdown placement="bottom-start" :teleport="true" width="20rem">
+                                                <twig:block name="trigger">{{ sy_render_component(component.getGroupRecordsTriggerAction) }}</twig:block>
+
+                                                <twig:block name="content">
+                                                    <div class="sy-ta-grouping-settings-fields">{{ groupingFieldsDropdown }}</div>
+                                                </twig:block>
+                                            </twig:SylamentSupport:Dropdown>
+
+                                            {% if not groupingInDropdownOnDesktop %}
+                                                <div class="sy-ta-grouping-settings-fields">{{ groupingFieldsInline }}</div>
+                                            {% endif %}
+                                        </div>
+                                    {% endblock table_grouping_settings %}
+                                {% endif %}
+
+                                {{ sy_render_hook('tables::toolbar.grouping-selector.after', scopes: hostClass) }}
+                            </div>
+                        {% endblock table_toolbar_actions %}
+                    {% endif %}
+
+                    <div class="sy-ta-header-toolbar-end">
+                        {{ sy_render_hook('tables::toolbar.search.before', scopes: hostClass) }}
+
+                        {% if isSearchable %}
+                            {% block table_search %}
+                                <twig:SylamentTables:SearchField
+                                    :placeholder="component.getSearchPlaceholder ?? 'table.fields.search.placeholder'|trans(domain: 'sylament-tables')"
+                                    :onBlur="searchOnBlur"
+                                    :debounceMs="searchDebounceMs"
+                                />
+                            {% endblock table_search %}
+                        {% endif %}
+
+                        {{ sy_render_hook('tables::toolbar.search.after', scopes: hostClass) }}
+
+                        {% if filtersDropdownVisible or filtersModalVisible %}
+                            {% block table_filters_trigger %}
+                                {% if filtersDropdownVisible %}
+                                    <twig:SylamentSupport:Dropdown
+                                        class="sy-ta-filters-dropdown"
+                                        placement="bottom-end"
+                                        :flip="false"
+                                        :teleport="true"
+                                        :width="component.getFiltersFormWidth"
+                                        :maxHeight="component.getFiltersFormMaxHeight"
+                                    >
+                                        <twig:block name="trigger">{{ filtersTriggerControl }}</twig:block>
+
+                                        <twig:block name="content">{{ filtersPanel }}</twig:block>
+                                    </twig:SylamentSupport:Dropdown>
+                                {% else %}
+                                    {{ filtersTriggerControl }}
+                                {% endif %}
+                            {% endblock table_filters_trigger %}
+                        {% endif %}
+
+                        {{ sy_render_hook('tables::toolbar.toggle-column-trigger.before', scopes: hostClass) }}
+
+                        {% if columnManagerDropdownVisible or columnManagerModalVisible %}
+                            {% block table_column_manager_trigger %}
+                                {% if columnManagerDropdownVisible %}
+                                    <twig:SylamentSupport:Dropdown
+                                        class="sy-ta-col-manager-dropdown"
+                                        placement="bottom-end"
+                                        :flip="false"
+                                        :teleport="true"
+                                        :width="component.getColumnManagerWidth"
+                                        :maxHeight="component.getColumnManagerMaxHeight"
+                                    >
+                                        <twig:block name="trigger">{{ columnManagerTriggerControl }}</twig:block>
+
+                                        <twig:block name="content">{{ columnManagerPanel }}</twig:block>
+                                    </twig:SylamentSupport:Dropdown>
+                                {% else %}
+                                    {{ columnManagerTriggerControl }}
+                                {% endif %}
+                            {% endblock table_column_manager_trigger %}
+                        {% endif %}
+
+                        {{ sy_render_hook('tables::toolbar.toggle-column-trigger.after', scopes: hostClass) }}
+                    </div>
+
+                    {{ sy_render_hook('tables::toolbar.end', scopes: hostClass) }}
+                </div>
+            {% endblock table_toolbar %}
+        {% endif %}
+
+        {{ sy_render_hook('tables::toolbar.after', scopes: hostClass) }}
 
         {% if filtersModalVisible %}
             {% set filtersResetAttributes = stimulus_action('live', 'action', parameters: {action: 'resetTableFiltersForm'}) %}
             {% set filtersFormWidth = component.getFiltersFormWidth ?? 'md' %}
             {% set filtersFormWidthIsToken = enum_cases('Sylament\\Support\\Enums\\Width') has some (case => case.value is same as filtersFormWidth) %}
 
-            <twig:SylamentSupport:Modal
-                :id="component.getFiltersModalId"
-                :heading="'table.filters.heading'|trans(domain: 'sylament-tables')"
-                :width="filtersFormWidthIsToken ? filtersFormWidth : null"
-                :extraWindowAttributes="filtersFormWidthIsToken ? {} : {style: ['max-width: ' ~ filtersFormWidth]}"
-            >
-                <twig:block name="content">{{ filtersForm }}</twig:block>
+            {% block table_filters_modal %}
+                <twig:SylamentSupport:Modal
+                    :id="component.getFiltersModalId"
+                    :heading="'table.filters.heading'|trans(domain: 'sylament-tables')"
+                    :width="filtersFormWidthIsToken ? filtersFormWidth : null"
+                    :extraWindowAttributes="filtersFormWidthIsToken ? {} : {style: ['max-width: ' ~ filtersFormWidth]}"
+                >
+                    <twig:block name="content">{{ filtersForm }}</twig:block>
 
-                <twig:block name="footer">
-                    <div class="sy-modal-footer-actions">
-                        {% if filtersApplyVisible %}
-                            {{ renderComponent(filtersApplyAction) }}
-                        {% endif %}
+                    <twig:block name="footer">
+                        <div class="sy-modal-footer-actions">
+                            {% if filtersApplyVisible %}
+                                {{ sy_render_component(filtersApplyAction) }}
+                            {% endif %}
 
-                        <twig:SylamentSupport:Button color="danger" size="sm" {{ ...filtersResetAttributes }}>{{ 'table.filters.actions.reset.label'|trans(domain: 'sylament-tables') }}</twig:SylamentSupport:Button>
-                    </div>
-                </twig:block>
-            </twig:SylamentSupport:Modal>
+                            <twig:SylamentSupport:Button color="danger" size="sm" {{ ...filtersResetAttributes }}>{{ 'table.filters.actions.reset.label'|trans(domain: 'sylament-tables') }}</twig:SylamentSupport:Button>
+                        </div>
+                    </twig:block>
+                </twig:SylamentSupport:Modal>
+            {% endblock table_filters_modal %}
         {% endif %}
 
         {% if columnManagerModalVisible %}
@@ -397,619 +461,688 @@
             {% set columnManagerWidth = component.getColumnManagerWidth ?? 'md' %}
             {% set columnManagerWidthIsToken = enum_cases('Sylament\\Support\\Enums\\Width') has some (case => case.value is same as columnManagerWidth) %}
 
-            <twig:SylamentSupport:Modal
-                :id="component.getColumnManagerModalId"
-                :heading="'table.column_manager.heading'|trans(domain: 'sylament-tables')"
-                :width="columnManagerWidthIsToken ? columnManagerWidth : null"
-                :extraWindowAttributes="columnManagerWidthIsToken ? {} : {style: ['max-width: ' ~ columnManagerWidth]}"
-            >
-                <twig:block name="content">
-                    <twig:SylamentTables:ColumnManagerContent
-                        :hostId="hostId"
-                        :items="columnManagerItems"
-                        :gridColumns="component.getColumnManagerColumns"
-                        :toggleable="columnManagerToggleable"
-                        :reorderable="component.hasReorderableColumns"
-                        :reorderAnimationDuration="component.getReorderAnimationDuration"
-                        :live="not columnManagerApplyVisible"
-                    />
-                </twig:block>
+            {% block table_column_manager_modal %}
+                <twig:SylamentSupport:Modal
+                    :id="component.getColumnManagerModalId"
+                    :heading="'table.column_manager.heading'|trans(domain: 'sylament-tables')"
+                    :width="columnManagerWidthIsToken ? columnManagerWidth : null"
+                    :extraWindowAttributes="columnManagerWidthIsToken ? {} : {style: ['max-width: ' ~ columnManagerWidth]}"
+                >
+                    <twig:block name="content">
+                        <twig:SylamentTables:ColumnManagerContent
+                            :hostId="hostId"
+                            :items="columnManagerItems"
+                            :gridColumns="component.getColumnManagerColumns"
+                            :toggleable="columnManagerToggleable"
+                            :reorderable="component.hasReorderableColumns"
+                            :reorderAnimationDuration="component.getReorderAnimationDuration"
+                            :live="not columnManagerApplyVisible"
+                        />
+                    </twig:block>
 
-                <twig:block name="footer">
-                    <div class="sy-modal-footer-actions">
-                        {% if columnManagerApplyVisible %}
-                            {{ renderComponent(columnManagerApplyAction) }}
-                        {% endif %}
+                    <twig:block name="footer">
+                        <div class="sy-modal-footer-actions">
+                            {% if columnManagerApplyVisible %}
+                                {{ sy_render_component(columnManagerApplyAction) }}
+                            {% endif %}
 
-                        <twig:SylamentSupport:Button color="danger" size="sm" {{ ...columnManagerResetAttributes }}>{{ 'table.column_manager.actions.reset.label'|trans(domain: 'sylament-tables') }}</twig:SylamentSupport:Button>
-                    </div>
-                </twig:block>
-            </twig:SylamentSupport:Modal>
+                            <twig:SylamentSupport:Button color="danger" size="sm" {{ ...columnManagerResetAttributes }}>{{ 'table.column_manager.actions.reset.label'|trans(domain: 'sylament-tables') }}</twig:SylamentSupport:Button>
+                        </div>
+                    </twig:block>
+                </twig:SylamentSupport:Modal>
+            {% endblock table_column_manager_modal %}
         {% endif %}
 
         {% if filterIndicators is not empty %}
-            <div class="sy-ta-filter-indicators">
-                <div class="sy-ta-filter-indicators-ctn">
-                    <span class="sy-ta-filter-indicators-label">{{ 'table.filters.indicator'|trans(domain: 'sylament-tables') }}</span>
+            {% block table_filter_indicators %}
+                <div class="sy-ta-filter-indicators">
+                    <div class="sy-ta-filter-indicators-ctn">
+                        <span class="sy-ta-filter-indicators-label">{{ 'table.filters.indicator'|trans(domain: 'sylament-tables') }}</span>
 
-                    <div class="sy-ta-filter-indicators-badges-ctn">
-                        {% for carrier in filterIndicators %}
-                            {% set indicator = carrier.indicator %}
-                            {% set removeAttributes = indicator.isRemovable
-                                ? stimulus_action('live', 'action', parameters: {
-                                    action: carrier.removeAction,
-                                    ...carrier.removeArguments,
-                                }|filter(value => value is not null))
-                                : {} %}
+                        <div class="sy-ta-filter-indicators-badges-ctn">
+                            {% for carrier in filterIndicators %}
+                                {% set indicator = carrier.indicator %}
+                                {% set removeAttributes = indicator.isRemovable
+                                    ? stimulus_action('live', 'action', parameters: {
+                                        action: carrier.removeAction,
+                                        ...carrier.removeArguments,
+                                    }|filter(value => value is not null))
+                                    : {} %}
 
-                            <twig:SylamentSupport:Badge
-                                class="sy-ta-filter-indicator"
-                                :color="indicator.getColor ?? 'primary'"
-                                :deletable="indicator.isRemovable"
-                                :deleteLabel="'table.filters.actions.remove.label'|trans(domain: 'sylament-tables')"
-                                :deleteAttributes="removeAttributes"
-                            >{{ indicator.getLabel }}</twig:SylamentSupport:Badge>
-                        {% endfor %}
+                                <twig:SylamentSupport:Badge
+                                    class="sy-ta-filter-indicator"
+                                    :color="indicator.getColor ?? 'primary'"
+                                    :deletable="indicator.isRemovable"
+                                    :deleteLabel="'table.filters.actions.remove.label'|trans(domain: 'sylament-tables')"
+                                    :deleteAttributes="removeAttributes"
+                                >{{ indicator.getLabel }}</twig:SylamentSupport:Badge>
+                            {% endfor %}
+                        </div>
                     </div>
-                </div>
 
-                {% if removableIndicatorCount > 0 %}
-                    {{ renderComponent(component.getFiltersRemoveAllAction) }}
-                {% endif %}
-            </div>
+                    {% if removableIndicatorCount > 0 %}
+                        {{ sy_render_component(component.getFiltersRemoveAllAction) }}
+                    {% endif %}
+                </div>
+            {% endblock table_filter_indicators %}
         {% endif %}
 
         {% if filtersAboveContent %}
-            {% if filtersCollapsible %}
-                <details {{ attrs({class: 'sy-ta-filters-above-content-ctn sy-ta-filters-collapsible', open: activeFiltersCount > 0}) }}>
-                    <summary class="sy-ta-filters-summary">
-                        <span class="sy-ta-filters-trigger">
-                            <twig:SylamentSupport:IconButton
-                                tag="span"
-                                icon="heroicons:funnel-20-solid"
-                                :iconAlias="constant('Sylament\\Tables\\Twig\\TablesIconAlias::ACTIONS_FILTER')"
-                                color="gray"
-                                :label="'table.actions.filter.label'|trans(domain: 'sylament-tables')"
-                            />{{ filtersCountBadge }}</span>
-                    </summary>
+            {% block table_filters_above_content %}
+                {% if filtersCollapsible %}
+                    <details {{ sy_attrs({class: 'sy-ta-filters-above-content-ctn sy-ta-filters-collapsible', open: activeFiltersCount > 0}) }}>
+                        <summary class="sy-ta-filters-summary">
+                            <span class="sy-ta-filters-trigger">
+                                <twig:SylamentSupport:IconButton
+                                    tag="span"
+                                    icon="heroicons:funnel-20-solid"
+                                    :iconAlias="constant('Sylament\\Tables\\Twig\\TablesIconAlias::ACTIONS_FILTER')"
+                                    color="gray"
+                                    :label="'table.actions.filter.label'|trans(domain: 'sylament-tables')"
+                                />{{ filtersCountBadge }}</span>
+                        </summary>
 
-                    {{ filtersPanel }}
-                </details>
-            {% else %}
-                <div class="sy-ta-filters-above-content-ctn">{{ filtersPanel }}</div>
-            {% endif %}
+                        {{ filtersPanel }}
+                    </details>
+                {% else %}
+                    <div class="sy-ta-filters-above-content-ctn">{{ filtersPanel }}</div>
+                {% endif %}
+            {% endblock table_filters_above_content %}
         {% endif %}
 
         {% if isReordering %}
-            <div class="sy-ta-reorder-indicator" role="status" aria-live="polite">
-                {{ 'table.reorder_indicator'|trans(domain: 'sylament-tables') }}
-            </div>
+            {% block table_reorder_indicator %}
+                <div class="sy-ta-reorder-indicator" role="status" aria-live="polite">
+                    {{ 'table.reorder_indicator'|trans(domain: 'sylament-tables') }}
+                </div>
+            {% endblock table_reorder_indicator %}
         {% elseif isSelectionEnabled and records is not null %}
-            <div {{ attrs({
-                class: 'sy-ta-selection-indicator',
-                role: 'status',
-                'aria-live': 'polite',
-                'aria-atomic': 'true',
-                hidden: not hasSelection,
-            }, stimulus_target('sylament--tables--table', 'banner')) }}>
-                <div>
-                    <span {{ attrs(stimulus_target('sylament--tables--table', 'count')) }}></span>
-                </div>
+            {% block table_selection_indicator %}
+                <div {{ sy_attrs({
+                    class: 'sy-ta-selection-indicator',
+                    role: 'status',
+                    'aria-live': 'polite',
+                    'aria-atomic': 'true',
+                    hidden: not hasSelection,
+                }, stimulus_target('sylament--tables--table', 'banner')) }}>
+                    <div>
+                        <span {{ sy_attrs(stimulus_target('sylament--tables--table', 'count')) }}></span>
+                    </div>
 
-                <div class="sy-ta-selection-indicator-actions-ctn">
-                    {% if not component.selectsGroupsOnly %}
-                        <twig:SylamentSupport:Link
-                            tag="button"
-                            color="primary"
-                            :hidden="true"
-                            {{ ...stimulus_target('sylament--tables--table', 'selectAll') }}
-                            {{ ...stimulus_action('sylament--tables--table', 'selectAll', 'click') }}
-                        >{{ allSelectableCount is not null ? 'table.selection_indicator.actions.select_all.label'|trans({count: allSelectableCount}, domain: 'sylament-tables') : 'table.selection_indicator.actions.select_all.label_bare'|trans(domain: 'sylament-tables') }}</twig:SylamentSupport:Link>
-                    {% endif %}
+                    <div>
+                        {{ sy_render_hook('tables::selection.indicator.actions.before', scopes: hostClass) }}
 
-                    <twig:SylamentSupport:Link
-                        tag="button"
-                        color="danger"
-                        {{ ...stimulus_target('sylament--tables--table', 'deselectAll') }}
-                        {{ ...stimulus_action('sylament--tables--table', 'deselectAll', 'click') }}
-                    >{{ 'table.selection_indicator.actions.deselect_all.label'|trans(domain: 'sylament-tables') }}</twig:SylamentSupport:Link>
+                        {% block table_selection_indicator_actions %}
+                            <div class="sy-ta-selection-indicator-actions-ctn">
+                                {% if not component.selectsGroupsOnly %}
+                                    <twig:SylamentSupport:Link
+                                        tag="button"
+                                        color="primary"
+                                        :hidden="true"
+                                        {{ ...stimulus_target('sylament--tables--table', 'selectAll') }}
+                                        {{ ...stimulus_action('sylament--tables--table', 'selectAll', 'click') }}
+                                    >{{ allSelectableCount is not null ? 'table.selection_indicator.actions.select_all.label'|trans({count: allSelectableCount}, domain: 'sylament-tables') : 'table.selection_indicator.actions.select_all.label_bare'|trans(domain: 'sylament-tables') }}</twig:SylamentSupport:Link>
+                                {% endif %}
+
+                                <twig:SylamentSupport:Link
+                                    tag="button"
+                                    color="danger"
+                                    {{ ...stimulus_target('sylament--tables--table', 'deselectAll') }}
+                                    {{ ...stimulus_action('sylament--tables--table', 'deselectAll', 'click') }}
+                                >{{ 'table.selection_indicator.actions.deselect_all.label'|trans(domain: 'sylament-tables') }}</twig:SylamentSupport:Link>
+                            </div>
+                        {% endblock table_selection_indicator_actions %}
+
+                        {{ sy_render_hook('tables::selection.indicator.actions.after', scopes: hostClass) }}
+                    </div>
                 </div>
-            </div>
+            {% endblock table_selection_indicator %}
         {% endif %}
 
-        {% if records is null %}
-            <div class="sy-ta-table-loading-ctn" role="status" aria-busy="true">
-                <twig:SylamentSupport:LoadingIndicator size="2xl" />
+        {{ sy_render_hook('tables::content.before', scopes: hostClass, data: {hasPagination: hasPagination, records: records, table: component}) }}
 
-                <span class="sy-ta-sr-only">{{ 'table.loading'|trans(domain: 'sylament-tables') }}</span>
-            </div>
-        {% else %}
-            {# The total across all pages, so the region announces only when the result set
-               changes and not on every page turn; a paginator with no total reports its page. #}
-            {% set resultCount = paginator is not null and paginator.getTotalRecordCount is not null ? paginator.getTotalRecordCount : records|length %}
-            <div role="status" aria-live="polite" aria-atomic="true" class="sy-ta-sr-only">{{ 'table.result_count'|trans({count: resultCount}, domain: 'sylament-tables') }}</div>
+        {% block table_content %}
+            {% if records is null %}
+                {% block table_loading %}
+                    <div class="sy-ta-table-loading-ctn" role="status" aria-busy="true">
+                        <twig:SylamentSupport:LoadingIndicator size="2xl" />
 
-            {% if records is not empty or isSearchableByColumn %}
-                {% set actionsHeaderCell %}<th scope="col" aria-label="{{ 'table.columns.actions.label'|trans({count: component.getFlatRecordActions|length}, domain: 'sylament-tables') }}" class="sy-ta-actions-header-cell sy-ta-empty-header-cell"></th>{% endset %}
+                        <span class="sy-ta-sr-only">{{ 'table.loading'|trans(domain: 'sylament-tables') }}</span>
+                    </div>
+                {% endblock table_loading %}
+            {% else %}
+                {# The total across all pages, so the region announces only when the result set
+                   changes and not on every page turn; a paginator with no total reports its page. #}
+                {% set resultCount = paginator is not null and paginator.getTotalRecordCount is not null ? paginator.getTotalRecordCount : records|length %}
+                <div role="status" aria-live="polite" aria-atomic="true" class="sy-ta-sr-only">{{ 'table.result_count'|trans({count: resultCount}, domain: 'sylament-tables') }}</div>
 
-                {% set selectionHeaderCell %}
-                    <th scope="col" class="sy-ta-selection-cell">
-                        {# The cell stays under `selectGroupsOnly()` so the column count holds; only
-                           the page-wide control it carries goes. #}
-                        {% if not component.selectsGroupsOnly %}
-                            <input {{ attrs({
-                                type: 'checkbox',
-                                class: 'sy-checkbox sy-ta-page-checkbox',
-                                'aria-label': 'table.fields.bulk_select_page.label'|trans(domain: 'sylament-tables'),
-                            }, stimulus_target('sylament--tables--table', 'pageCheckbox'), stimulus_action('sylament--tables--table', 'togglePage', 'change')) }}>
+                {% if content is not null %}
+                    {% if records is not empty %}
+                        {{ component.generateCustomContentHtml(content, {records: records}) }}
+
+                        {% set contentFooter = component.getContentFooter %}
+
+                        {% if contentFooter is not null %}
+                            {{ component.generateCustomContentHtml(contentFooter, {columns: columns, records: records}) }}
                         {% endif %}
-                    </th>
-                {% endset %}
+                    {% endif %}
+                {% elseif records is not empty or isSearchableByColumn %}
+                    {% set actionsHeaderCell %}<th scope="col" aria-label="{{ 'table.columns.actions.label'|trans({count: component.getFlatRecordActions|length}, domain: 'sylament-tables') }}" class="sy-ta-actions-header-cell sy-ta-empty-header-cell"></th>{% endset %}
 
-                {# The cells the header row spans: one per visible column, one for the record
-                   actions wherever they sit, and one for the checkbox in whichever position it
-                   takes. The reorder header cell is not counted — a drag nulls the grouping, so
-                   the two never coexist. #}
-                {% set columnsCount = columns|length + (hasRecordActions ? 1 : 0) + (checkboxLeading or checkboxTrailing ? 1 : 0) %}
-                {% set groupBoundaries = group is not null ? component.getLiveComponent.getTableRecordGroupBoundaries : {} %}
-
-                {# The summary band reads the records it aggregates, so every set here sits
-                   inside the loaded branch — the page figures are only asked for when a page
-                   row will carry them, and the all-table ones when an all-table row will. A
-                   drag reorders rows rather than changing them, so it publishes no band at
-                   all: `hasSummary` is where that gate lives, and every summary read and
-                   every summary row below inherits it from there. #}
-                {% set allSummaryQuery = component.getLiveComponent.getAllTableSummaryQuery %}
-                {% set hasSummary = not isReordering and component.hasSummary(allSummaryQuery) %}
-                {% set hasAllSummary = hasSummary and component.hasAllTableSummary %}
-                {% set isPageSummaryWanted = hasSummary and component.hasPageSummary and paginator is not null and paginator.hasPages %}
-                {% set pageSummaryQuery = isPageSummaryWanted ? component.getLiveComponent.getPageTableSummaryQuery : null %}
-
-                {# A page past the last one holds no records, so the page query has nothing to
-                   narrow itself to while the paginator still reports pages — the row is what
-                   the query proves rather than what the paginator claims. #}
-                {% set hasPageSummary = pageSummaryQuery is not null %}
-                {% set pageSummarySelectedState = hasPageSummary ? component.getLiveComponent.getTableSummarySelectedState(pageSummaryQuery) : {} %}
-                {% set allSummarySelectedState = hasAllSummary ? component.getLiveComponent.getTableSummarySelectedState(allSummaryQuery) : {} %}
-                {% set summaryColumns = isGroupsOnly ? columns|filter(column => column.getName != group.getColumn) : columns %}
-                {% set summaryPlaceholderCells = {
-                    actionsBeforeCells: actionsBeforeCells,
-                    actionsBeforeColumns: actionsBeforeColumns,
-                    actionsAfterColumns: actionsAfterColumns,
-                    actionsAfterCells: actionsAfterCells,
-                    checkboxLeading: checkboxLeading,
-                    checkboxTrailing: checkboxTrailing,
-                } %}
-
-                <table {{ attrs({
-                    'aria-label': (heading|striptags|trim) ?: component.getPluralRecordLabel,
-                    class: classes('sy-ta-table', {'sy-ta-table-reordering': isReordering}),
-                }) }}>
-                    <thead>
-                        <tr>
-                            {% if isReordering and records is not empty %}<th scope="col" class="sy-ta-reorder-header-cell sy-ta-empty-header-cell"></th>{% endif %}
-                            {% if actionsBeforeCells %}{{ actionsHeaderCell }}{% endif %}
-                            {% if checkboxLeading %}{{ selectionHeaderCell }}{% endif %}
-                            {% if actionsBeforeColumns %}{{ actionsHeaderCell }}{% endif %}
-                            {% for column in columns %}
-                                {% set columnName = column.getName %}
-                                {% set columnLabel = column.getLabel %}
-                                {% set columnWidth = column.getWidth %}
-                                {% set columnHeaderTooltip = column.getHeaderTooltip %}
-                                {% set isColumnSortable = column.isSortable and not isReordering %}
-                                {% set isColumnSorted = isColumnSortable and sortColumn == columnName %}
-                                {% set columnHiddenFrom = column.getHiddenFrom %}
-                                {% set columnVisibleFrom = column.getVisibleFrom %}
-                                {% set columnResponsiveClasses = [
-                                    columnHiddenFrom ? columnHiddenFrom ~ ':sy-ta-hidden' : null,
-                                    columnVisibleFrom ? columnVisibleFrom ~ ':sy-ta-visible' : null,
-                                ] %}
-
-                                {# A markup label may hold interactive content, which is invalid inside a
-                                   button, so the sort control becomes a span naming all three events. #}
-                                {% set sortControlTag = columnLabel is markup ? 'span' : 'button' %}
-                                {% set sortParameters = {action: 'sortTable', column: columnName} %}
-                                {% set sortControlAttributes = sortControlTag == 'span'
-                                    ? {class: 'sy-ta-header-cell-sort-btn', role: 'button', tabindex: '0'}
-                                    : {class: 'sy-ta-header-cell-sort-btn', type: 'button'} %}
-                                {% set sortControlBindings = sortControlTag == 'span'
-                                    ? stimulus_action('live', 'action', 'click', sortParameters)
-                                        |stimulus_action('live', 'action', 'keydown.enter', sortParameters)
-                                        |stimulus_action('live', 'action', 'keydown.space', sortParameters)
-                                    : stimulus_action('live', 'action', parameters: sortParameters) %}
-
-                                <th
-                                    scope="col"
-                                    {{ attrs({
-                                        class: classes('sy-ta-header-cell', column.getHeaderCellClassName, {
-                                            'sy-growable': not columnWidth and column.canGrow(false),
-                                            'sy-wrapped': column.canHeaderWrap,
-                                            'sy-ta-header-cell-sorted': isColumnSorted,
-                                        }, column.getAlignmentClass, columnResponsiveClasses),
-                                        style: columnWidth ? 'width: ' ~ columnWidth : null,
-                                        'aria-sort': isColumnSortable ? (isColumnSorted ? (sortDirection == 'desc' ? 'descending' : 'ascending') : 'none') : null,
-                                        title: (columnHeaderTooltip is markup ? columnHeaderTooltip|striptags : columnHeaderTooltip) ?: null,
-                                    }, column.getExtraHeaderAttributes) }}
-                                >
-                                    {% if isColumnSortable %}
-                                        <{{ sortControlTag }} {{ attrs(sortControlAttributes, sortControlBindings) }}>
-                                            {{ columnLabel }}
-                                            <twig:SylamentSupport:Icon
-                                                :icon="isColumnSorted and sortDirection == 'asc' ? 'heroicons:chevron-up-20-solid' : 'heroicons:chevron-down-20-solid'"
-                                                :alias="isColumnSorted
-                                                    ? (sortDirection == 'asc'
-                                                        ? constant('Sylament\\Tables\\Twig\\TablesIconAlias::HEADER_CELL_SORT_ASC_BUTTON')
-                                                        : constant('Sylament\\Tables\\Twig\\TablesIconAlias::HEADER_CELL_SORT_DESC_BUTTON'))
-                                                    : constant('Sylament\\Tables\\Twig\\TablesIconAlias::HEADER_CELL_SORT_BUTTON')"
-                                            />
-                                        </{{ sortControlTag }}>
-                                    {% else %}
-                                        {{ columnLabel }}
-                                    {% endif %}
-                                </th>
-                            {% endfor %}
-                            {% if actionsAfterColumns %}{{ actionsHeaderCell }}{% endif %}
-                            {% if checkboxTrailing %}{{ selectionHeaderCell }}{% endif %}
-                            {% if actionsAfterCells %}{{ actionsHeaderCell }}{% endif %}
-                        </tr>
-                    </thead>
-                    <tbody {{ attrs(isReordering ? stimulus_controller('sylament--support--sortable', {
-                        animationDuration: component.getReorderAnimationDuration,
-                    })|stimulus_action('sylament--tables--table', 'reorder', 'sylament--support--sortable:end') : null) }}>
-                        {% if isSearchableByColumn %}
-                            <tr class="sy-ta-column-search-row">
-                                {% if records is not empty %}
-                                    {% if isReordering %}
-                                        <td class="sy-ta-cell"></td>
-                                    {% else %}
-                                        {% if actionsBeforeCells %}<td class="sy-ta-cell"></td>{% endif %}
-                                        {% if checkboxLeading %}<td class="sy-ta-cell"></td>{% endif %}
-                                        {% if actionsBeforeColumns %}<td class="sy-ta-cell"></td>{% endif %}
-                                    {% endif %}
-                                {% endif %}
-
-                                {% for column in columns %}
-                                    {% set columnName = column.getName %}
-                                    {% set columnLabel = column.getLabel %}
-                                    {% set columnAriaLabel = columnLabel|plain_text|trim ?: null %}
-                                    {% set isColumnIndividuallySearchable = column.isIndividuallySearchable %}
-                                    {% set columnHiddenFrom = column.getHiddenFrom %}
-                                    {% set columnVisibleFrom = column.getVisibleFrom %}
-                                    {% set columnSearchCellId = hostId ~ '.table.column-search.' ~ columnName %}
-
-                                    <td {{ attrs({
-                                        class: classes('sy-ta-cell', {'sy-ta-individual-search-cell': isColumnIndividuallySearchable}, [
-                                            columnHiddenFrom ? columnHiddenFrom ~ ':sy-ta-hidden' : null,
-                                            columnVisibleFrom ? columnVisibleFrom ~ ':sy-ta-visible' : null,
-                                        ]),
-                                        id: columnSearchCellId,
-                                    }) }}>
-                                        {% if isColumnIndividuallySearchable %}
-                                            <twig:SylamentTables:SearchField
-                                                :id="columnSearchCellId ~ '.input'"
-                                                :label="columnAriaLabel ? 'table.fields.search.column_label'|trans({column: columnAriaLabel}, domain: 'sylament-tables') : 'table.fields.search.label'|trans(domain: 'sylament-tables')"
-                                                :model="'tableColumnSearches.' ~ columnName"
-                                                :value="component.getLiveComponent.getTableColumnSearch(columnName)"
-                                                :onBlur="searchOnBlur"
-                                                :debounceMs="searchDebounceMs"
-                                            />
-                                        {% endif %}
-                                    </td>
-                                {% endfor %}
-
-                                {% if not isReordering and records is not empty %}
-                                    {% if actionsAfterColumns %}<td class="sy-ta-cell"></td>{% endif %}
-                                    {% if checkboxTrailing %}<td class="sy-ta-cell"></td>{% endif %}
-                                    {% if actionsAfterCells %}<td class="sy-ta-cell"></td>{% endif %}
-                                {% endif %}
-                            </tr>
-                        {% endif %}
-
-                        {% for recordKey, record in records %}
-                            {% set recordUrl = component.getRecordUrl(record) %}
-                            {% set recordAction = component.getRecordAction(record) %}
-                            {% set openRecordUrlInNewTab = component.shouldOpenRecordUrlInNewTab(record) %}
-                            {% set recordLinkAttributes = recordUrl is not null ? component.getExtraRecordLinkAttributes(record) : {} %}
-                            {% set recordIsSelectable = isSelectionEnabled and component.isRecordSelectable(record) %}
-                            {% set boundary = groupBoundaries[recordKey] ?? null %}
-
-                            {% if boundary is not null and boundary.isFirstOfGroup and not isGroupsOnly %}
-                                {% set groupKey = boundary.key %}
-                                {% set groupTitle = boundary.title ~ '' %}
-                                {% set groupTitleText = boundary.title|plain_text ~ '' %}
-                                {% set groupRowId = hostId ~ '.table.groups.' ~ ((groupKey ?? '')|url_encode) %}
-
-                                {% set groupSelectionCell %}{% if isSelectionEnabled %}
-                                    {% set groupKeys = component.getLiveComponent.getGroupedSelectableTableRecordKeys(groupKey) %}
-                                    {% set groupSelectedCount = groupKeys|filter(key => component.getLiveComponent.isTableRecordSelected(key))|length %}
-
-                                    <td class="sy-ta-cell sy-ta-group-selection-cell">
-                                        <input {{ attrs({
-                                            type: 'checkbox',
-                                            class: 'sy-checkbox sy-ta-group-checkbox',
-                                            id: groupRowId ~ '.checkbox',
-                                            checked: groupKeys is not empty and groupSelectedCount == groupKeys|length,
-                                            'data-sy-group-keys': groupKeys|json_encode,
-                                            'aria-label': 'table.fields.bulk_select_group.label'|trans({title: groupTitleText}, domain: 'sylament-tables'),
-                                        }, stimulus_target('sylament--tables--table', 'groupCheckbox'), stimulus_action('sylament--tables--table', 'toggleGroupRecords', 'change')) }}>
-                                    </td>
-                                {% endif %}{% endset %}
-
-                                <tr {{ attrs({
-                                    class: 'sy-ta-row sy-ta-group-header-row',
-                                    id: groupRowId,
-                                    'data-sy-group': groupTitle,
-                                }) }}>
-                                    {% if actionsBeforeCells and checkboxLeading %}<td class="sy-ta-cell"></td>{% endif %}
-                                    {% if checkboxLeading %}{{ groupSelectionCell }}{% endif %}
-
-                                    {# The row spans every cell the thead emits but the ones it lays
-                                       out itself — the checkbox cell, and the placeholder each of
-                                       the two two-cell cases needs beside it. #}
-                                    <td {{ attrs({
-                                        class: 'sy-ta-group-header-cell',
-                                        colspan: columnsCount
-                                            - (isSelectionEnabled ? 1 : 0)
-                                            - (isSelectionEnabled and checkboxLeading and hasRecordActions and actionsBeforeCells ? 1 : 0)
-                                            - (isSelectionEnabled and checkboxTrailing and hasRecordActions and actionsAfterCells ? 1 : 0),
-                                    }) }}>
-                                        <div {{ attrs({
-                                            class: classes('sy-ta-group-header', {
-                                                'sy-collapsible': groupCollapsible,
-                                                'sy-collapsed': groupsCollapsed,
-                                            }),
-                                        }, groupCollapsible ? stimulus_action('sylament--tables--table', 'toggleGroup', 'click') : null) }}>
-                                            <div>
-                                                <{{ emptyStateHeadingTag }} class="sy-ta-group-heading">
-                                                    {%- if groupLabelPrefix is not empty %}{{ 'table.grouping.label_prefix'|trans({label: groupLabelText}, domain: 'sylament-tables') }}{% endif -%}
-                                                    {{- boundary.title -}}
-                                                </{{ emptyStateHeadingTag }}>
-
-                                                {% if boundary.description is not empty %}
-                                                    <p class="sy-ta-group-description">{{ boundary.description }}</p>
-                                                {% endif %}
-                                            </div>
-
-                                            {% if groupCollapsible %}
-                                                <twig:SylamentSupport:IconButton
-                                                    icon="heroicons:chevron-up-20-solid"
-                                                    :iconAlias="constant('Sylament\\Tables\\Twig\\TablesIconAlias::GROUPING_COLLAPSE_BUTTON')"
-                                                    size="sm"
-                                                    color="gray"
-                                                    :label="groupLabelPrefix is not empty ? 'table.grouping.label_prefix'|trans({label: groupLabelText}, domain: 'sylament-tables') ~ groupTitleText : groupTitleText"
-                                                    :aria-expanded="groupsCollapsed ? 'false' : 'true'"
-                                                    {{ ...stimulus_action('sylament--tables--table', 'toggleGroup', 'click') }}
-                                                />
-                                            {% endif %}
-                                        </div>
-                                    </td>
-
-                                    {% if checkboxTrailing %}{{ groupSelectionCell }}{% if actionsAfterCells %}<td class="sy-ta-cell"></td>{% endif %}{% endif %}
-                                </tr>
+                    {% set selectionHeaderCell %}
+                        <th scope="col" class="sy-ta-selection-cell">
+                            {# The cell stays under `selectGroupsOnly()` so the column count holds; only
+                               the page-wide control it carries goes. #}
+                            {% if not component.selectsGroupsOnly %}
+                                <input {{ sy_attrs({
+                                    type: 'checkbox',
+                                    class: 'sy-checkbox sy-ta-page-checkbox',
+                                    'aria-label': 'table.fields.bulk_select_page.label'|trans(domain: 'sylament-tables'),
+                                }, stimulus_target('sylament--tables--table', 'pageCheckbox'), stimulus_action('sylament--tables--table', 'togglePage', 'change')) }}>
                             {% endif %}
+                        </th>
+                    {% endset %}
 
-                            {% set actionsCell %}{% if hasRecordActions %}
-                                <td class="sy-ta-cell">
-                                    <div class="sy-ta-actions">
-                                        {% for action in recordActionsByKey[recordKey] ?? [] %}
-                                            {{ renderComponent(action) }}
-                                        {% endfor %}
-                                    </div>
-                                </td>
-                            {% endif %}{% endset %}
+                    {# The cells the header row spans: one per visible column, one for the record
+                       actions wherever they sit, and one for the checkbox in whichever position it
+                       takes. The reorder header cell is not counted — a drag nulls the grouping, so
+                       the two never coexist. #}
+                    {% set columnsCount = columns|length + (hasRecordActions ? 1 : 0) + (checkboxLeading or checkboxTrailing ? 1 : 0) %}
+                    {% set groupBoundaries = group is not null ? component.getLiveComponent.getTableRecordGroupBoundaries : {} %}
 
-                            {% set selectionCell %}{% if isSelectionEnabled %}
-                                <td class="sy-ta-cell sy-ta-selection-cell">
-                                    {% if recordIsSelectable %}
-                                        <input {{ attrs({
-                                            type: 'checkbox',
-                                            class: 'sy-checkbox sy-ta-record-checkbox',
-                                            value: recordKey,
-                                            checked: component.getLiveComponent.isTableRecordSelected(recordKey),
-                                            'aria-label': 'table.fields.bulk_select_record.label'|trans({key: recordKey}, domain: 'sylament-tables'),
-                                        }, stimulus_target('sylament--tables--table', 'recordCheckbox'), stimulus_action('sylament--tables--table', 'toggleRecord', 'change')) }}>
-                                    {% endif %}
-                                </td>
-                            {% endif %}{% endset %}
+                    {# The summary band reads the records it aggregates, so every set here sits
+                       inside the loaded branch — the page figures are only asked for when a page
+                       row will carry them, and the all-table ones when an all-table row will. A
+                       drag reorders rows rather than changing them, so it publishes no band at
+                       all: `hasSummary` is where that gate lives, and every summary read and
+                       every summary row below inherits it from there. #}
+                    {% set allSummaryQuery = component.getLiveComponent.getAllTableSummaryQuery %}
+                    {% set hasSummary = not isReordering and component.hasSummary(allSummaryQuery) %}
+                    {% set hasAllSummary = hasSummary and component.hasAllTableSummary %}
+                    {% set isPageSummaryWanted = hasSummary and component.hasPageSummary and paginator is not null and paginator.hasPages %}
+                    {% set pageSummaryQuery = isPageSummaryWanted ? component.getLiveComponent.getPageTableSummaryQuery : null %}
 
-                            {% if not isGroupsOnly %}
-                                <tr {{ attrs({
-                                    class: classes('sy-ta-row', {
-                                        'sy-clickable': recordUrl is not null or recordAction is not null,
-                                        'sy-striped': isStriped and (boundary is not null ? boundary.indexInGroup is odd : loop.index0 is odd),
-                                        'sy-selected': recordIsSelectable and component.getLiveComponent.isTableRecordSelected(recordKey),
-                                        'sy-collapsed': groupsCollapsed,
-                                    }, component.getRecordClasses(record)),
-                                    id: hostId ~ '.table.records.' ~ recordKey,
-                                    'data-sortable-item': isReordering ? recordKey : null,
-                                    'data-sy-group': boundary is not null ? boundary.title ~ '' : null,
-                                }) }}>
-                                    {% if isReordering %}
-                                        {# The record title only where the table names one, as Filament's does; an
-                                           array row has no title to read, so it is named by its key. #}
-                                        {% set reorderLabel = record is not iterable and (component.hasCustomRecordTitle or component.getRecordTitleAttribute is filled) ? component.getRecordTitle(record) : recordKey %}
-                                        {% set reorderDescriptionId = hostId ~ '.table.reorder.' ~ (recordKey|url_encode) %}
+                    {# A page past the last one holds no records, so the page query has nothing to
+                       narrow itself to while the paginator still reports pages — the row is what
+                       the query proves rather than what the paginator claims. #}
+                    {% set hasPageSummary = pageSummaryQuery is not null %}
+                    {% set pageSummarySelectedState = hasPageSummary ? component.getLiveComponent.getTableSummarySelectedState(pageSummaryQuery) : {} %}
+                    {% set allSummarySelectedState = hasAllSummary ? component.getLiveComponent.getTableSummarySelectedState(allSummaryQuery) : {} %}
+                    {% set summaryColumns = isGroupsOnly ? columns|filter(column => column.getName != group.getColumn) : columns %}
+                    {% set summaryPlaceholderCells = {
+                        actionsBeforeCells: actionsBeforeCells,
+                        actionsBeforeColumns: actionsBeforeColumns,
+                        actionsAfterColumns: actionsAfterColumns,
+                        actionsAfterCells: actionsAfterCells,
+                        checkboxLeading: checkboxLeading,
+                        checkboxTrailing: checkboxTrailing,
+                    } %}
 
-                                        <td class="sy-ta-cell sy-ta-reorder-handle-cell">
-                                            <twig:SylamentSupport:IconButton
-                                                class="sy-ta-reorder-handle"
-                                                icon="heroicons:bars-2"
-                                                :iconAlias="constant('Sylament\\Tables\\Twig\\TablesIconAlias::REORDER_HANDLE')"
-                                                color="gray"
-                                                aria-hidden="true"
-                                                tabindex="-1"
-                                                :data-sortable-handle="true"
-                                            />
-
-                                            <span {{ attrs({
-                                                id: reorderDescriptionId,
-                                                class: 'sy-ta-sr-only',
-                                                'data-reorder-description': recordKey,
-                                                'data-reorder-label': reorderLabel,
-                                            }, stimulus_target('sylament--tables--table', 'reorderDescription')) }}>{{ 'table.reordering.position'|trans({label: reorderLabel, position: loop.index, count: loop.length}, domain: 'sylament-tables') }}</span>
-
-                                            <div class="sy-ta-sr-only">
-                                                <button {{ attrs({
-                                                    type: 'button',
-                                                    tabindex: '-1',
-                                                    disabled: loop.first,
-                                                    'aria-describedby': reorderDescriptionId,
-                                                    'data-reorder-direction': 'up',
-                                                }, stimulus_action('sylament--tables--table', 'move', 'click')) }}>{{ 'table.actions.move_record_up.label'|trans({label: reorderLabel}, domain: 'sylament-tables') }}</button>
-
-                                                <button {{ attrs({
-                                                    type: 'button',
-                                                    tabindex: '-1',
-                                                    disabled: loop.last,
-                                                    'aria-describedby': reorderDescriptionId,
-                                                    'data-reorder-direction': 'down',
-                                                }, stimulus_action('sylament--tables--table', 'move', 'click')) }}>{{ 'table.actions.move_record_down.label'|trans({label: reorderLabel}, domain: 'sylament-tables') }}</button>
-                                            </div>
-                                        </td>
-                                    {% endif %}
-                                    {% if actionsBeforeCells %}{{ actionsCell }}{% endif %}
-                                    {% if checkboxLeading %}{{ selectionCell }}{% endif %}
-                                    {% if actionsBeforeColumns %}{{ actionsCell }}{% endif %}
+                    {% block table_records_table %}
+                        <table {{ sy_attrs({
+                            'aria-label': (heading|striptags|trim) ?: component.getPluralRecordLabel,
+                            class: sy_classes('sy-ta-table', {'sy-ta-table-reordering': isReordering}),
+                        }) }}>
+                            <thead>
+                                <tr>
+                                    {% if isReordering and records is not empty %}<th scope="col" class="sy-ta-reorder-header-cell sy-ta-empty-header-cell"></th>{% endif %}
+                                    {% if actionsBeforeCells %}{{ actionsHeaderCell }}{% endif %}
+                                    {% if checkboxLeading %}{{ selectionHeaderCell }}{% endif %}
+                                    {% if actionsBeforeColumns %}{{ actionsHeaderCell }}{% endif %}
+                                    {% set hasHeaderCellRenderHook = sy_has_render_hook('tables::header.cell', scopes: hostClass) %}
                                     {% for column in columns %}
-                                        {% do column.record(record) %}
-                                        {% do column.recordKey(recordKey) %}
-                                        {% do column.rowLoop(loop.parent.loop) %}
+                                        {% set headerCellHook = hasHeaderCellRenderHook ? sy_render_hook('tables::header.cell', scopes: hostClass, data: {column: column, isReordering: isReordering}) : null %}
 
-                                        {% set columnName = column.getName %}
-                                        {% set columnAction = column.getAction %}
-                                        {% set columnActionKind = column.getActionKind %}
-                                        {% set columnUrl = column.getUrl %}
-                                        {% set columnHasStateBasedUrls = column.hasStateBasedUrls %}
-                                        {% set isColumnClickDisabled = column.isClickDisabled or isReordering %}
-                                        {% set columnHiddenFrom = column.getHiddenFrom %}
-                                        {% set columnVisibleFrom = column.getVisibleFrom %}
-
-                                        {# The column arms interleave with the record ones rather than sitting
-                                           above them: a column action suppresses the record url, a column url
-                                           does not suppress the record action, and a state-based url draws its
-                                           links inside the cell instead. #}
-                                        {% set cellWrapperTag = (columnUrl or (recordUrl is not null and columnAction is null)) and not columnHasStateBasedUrls and not isColumnClickDisabled
-                                            ? 'a'
-                                            : ((columnAction or recordAction is not null) and not columnHasStateBasedUrls and not isColumnClickDisabled
-                                                ? 'button'
-                                                : 'div') %}
-
-                                        {% if cellWrapperTag == 'a' %}
-                                            {% set cellWrapperAttributes = {
-                                                ...(columnUrl is null and recordUrl is not null ? recordLinkAttributes : {}),
-                                                href: columnUrl ?: recordUrl,
-                                                ...((columnUrl ? column.shouldOpenUrlInNewTab : openRecordUrlInNewTab) ? {target: '_blank'} : {}),
-                                            } %}
-                                        {% elseif cellWrapperTag == 'button' %}
-                                            {% set cellWrapperAttributes = {
-                                                type: 'button',
-                                                'data-loading': 'addAttribute(disabled)',
-                                                ...stimulus_action('live', 'action', parameters: columnActionKind == 'action'
-                                                    ? {action: 'mountAction', name: columnAction.getName, context: {recordKey: recordKey ~ '', table: true}}
-                                                    : (columnActionKind == 'closure'
-                                                        ? {action: 'callTableColumnAction', name: columnName, recordKey: recordKey ~ ''}
-                                                        : (component.getAction(recordAction)
-                                                            ? {action: 'mountAction', name: recordAction, context: {recordKey: recordKey ~ '', table: true}}
-                                                            : {action: recordAction, recordKey: recordKey ~ ''}))),
-                                            } %}
+                                        {% if headerCellHook is sy_filled %}
+                                            {{ headerCellHook }}
                                         {% else %}
-                                            {% set cellWrapperAttributes = {} %}
-                                        {% endif %}
-
-                                        <td {{ attrs({
-                                            class: classes('sy-ta-cell', column.getCellClassName, column.getAlignmentClass, column.getVerticalAlignmentClass, [
+                                            {% set columnName = column.getName %}
+                                            {% set columnLabel = column.getLabel %}
+                                            {% set columnWidth = column.getWidth %}
+                                            {% set columnHeaderTooltip = column.getHeaderTooltip %}
+                                            {% set isColumnSortable = column.isSortable and not isReordering %}
+                                            {% set isColumnSorted = isColumnSortable and sortColumn == columnName %}
+                                            {% set columnHiddenFrom = column.getHiddenFrom %}
+                                            {% set columnVisibleFrom = column.getVisibleFrom %}
+                                            {% set columnResponsiveClasses = [
                                                 columnHiddenFrom ? columnHiddenFrom ~ ':sy-ta-hidden' : null,
                                                 columnVisibleFrom ? columnVisibleFrom ~ ':sy-ta-visible' : null,
-                                            ]),
-                                            id: hostId ~ '.table.record.' ~ recordKey ~ '.column.' ~ columnName,
-                                        }, column.getExtraCellAttributes) }}>
-                                            <{{ cellWrapperTag }} {{ attrs({
-                                                class: classes('sy-ta-col', {'sy-ta-col-has-column-url': cellWrapperTag == 'a' and columnUrl}),
-                                            }, cellWrapperAttributes) }}>{{ renderComponent(column) }}</{{ cellWrapperTag }}>
-                                        </td>
+                                            ] %}
+
+                                            {# A markup label may hold interactive content, which is invalid inside a
+                                               button, so the sort control becomes a span naming all three events. #}
+                                            {% set sortControlTag = columnLabel is sy_markup ? 'span' : 'button' %}
+                                            {% set sortParameters = {action: 'sortTable', column: columnName} %}
+                                            {% set sortControlAttributes = sortControlTag == 'span'
+                                                ? {class: 'sy-ta-header-cell-sort-btn', role: 'button', tabindex: '0'}
+                                                : {class: 'sy-ta-header-cell-sort-btn', type: 'button'} %}
+                                            {% set sortControlBindings = sortControlTag == 'span'
+                                                ? stimulus_action('live', 'action', 'click', sortParameters)
+                                                    |stimulus_action('live', 'action', 'keydown.enter', sortParameters)
+                                                    |stimulus_action('live', 'action', 'keydown.space', sortParameters)
+                                                : stimulus_action('live', 'action', parameters: sortParameters) %}
+
+                                            {% block table_header_cell %}
+                                                <th
+                                                    scope="col"
+                                                    {{ sy_attrs({
+                                                        class: sy_classes('sy-ta-header-cell', column.getHeaderCellClassName, {
+                                                            'sy-growable': not columnWidth and column.canGrow(false),
+                                                            'sy-wrapped': column.canHeaderWrap,
+                                                            'sy-ta-header-cell-sorted': isColumnSorted,
+                                                        }, column.getAlignmentClass, columnResponsiveClasses),
+                                                        style: columnWidth ? 'width: ' ~ columnWidth : null,
+                                                        'aria-sort': isColumnSortable ? (isColumnSorted ? (sortDirection == 'desc' ? 'descending' : 'ascending') : 'none') : null,
+                                                        title: (columnHeaderTooltip is sy_markup ? columnHeaderTooltip|striptags : columnHeaderTooltip) ?: null,
+                                                    }, column.getExtraHeaderAttributes) }}
+                                                >
+                                                    {% if isColumnSortable %}
+                                                        <{{ sortControlTag }} {{ sy_attrs(sortControlAttributes, sortControlBindings) }}>
+                                                            {{ columnLabel }}
+                                                            <twig:SylamentSupport:Icon
+                                                                :icon="isColumnSorted and sortDirection == 'asc' ? 'heroicons:chevron-up-20-solid' : 'heroicons:chevron-down-20-solid'"
+                                                                :alias="isColumnSorted
+                                                                    ? (sortDirection == 'asc'
+                                                                        ? constant('Sylament\\Tables\\Twig\\TablesIconAlias::HEADER_CELL_SORT_ASC_BUTTON')
+                                                                        : constant('Sylament\\Tables\\Twig\\TablesIconAlias::HEADER_CELL_SORT_DESC_BUTTON'))
+                                                                    : constant('Sylament\\Tables\\Twig\\TablesIconAlias::HEADER_CELL_SORT_BUTTON')"
+                                                            />
+                                                        </{{ sortControlTag }}>
+                                                    {% else %}
+                                                        {{ columnLabel }}
+                                                    {% endif %}
+                                                </th>
+                                            {% endblock table_header_cell %}
+                                        {% endif %}
                                     {% endfor %}
-                                    {% if actionsAfterColumns %}{{ actionsCell }}{% endif %}
-                                    {% if checkboxTrailing %}{{ selectionCell }}{% endif %}
-                                    {% if actionsAfterCells %}{{ actionsCell }}{% endif %}
+                                    {% if actionsAfterColumns %}{{ actionsHeaderCell }}{% endif %}
+                                    {% if checkboxTrailing %}{{ selectionHeaderCell }}{% endif %}
+                                    {% if actionsAfterCells %}{{ actionsHeaderCell }}{% endif %}
                                 </tr>
-                            {% endif %}
+                            </thead>
+                            <tbody {{ sy_attrs(isReordering ? stimulus_controller('sylament--support--sortable', {
+                                animationDuration: component.getReorderAnimationDuration,
+                            })|stimulus_action('sylament--tables--table', 'reorder', 'sy:sortable-end') : null) }}>
+                                {% if isSearchableByColumn %}
+                                    {% block table_column_searches %}
+                                        <tr class="sy-ta-column-search-row">
+                                            {% if records is not empty %}
+                                                {% if isReordering %}
+                                                    <td class="sy-ta-cell"></td>
+                                                {% else %}
+                                                    {% if actionsBeforeCells %}<td class="sy-ta-cell"></td>{% endif %}
+                                                    {% if checkboxLeading %}<td class="sy-ta-cell"></td>{% endif %}
+                                                    {% if actionsBeforeColumns %}<td class="sy-ta-cell"></td>{% endif %}
+                                                {% endif %}
+                                            {% endif %}
 
-                            {% if hasSummary and boundary is not null and boundary.isLastOfGroup and (isGroupsOnly or (boundary.title ~ '') != '') %}
-                                {% set groupSummaryQuery = component.getLiveComponent.getGroupedTableSummaryQuery(record) %}
+                                            {% for column in columns %}
+                                                {% set columnName = column.getName %}
+                                                {% set columnLabel = column.getLabel %}
+                                                {% set columnAriaLabel = columnLabel|sy_plain_text|trim ?: null %}
+                                                {% set isColumnIndividuallySearchable = column.isIndividuallySearchable %}
+                                                {% set columnHiddenFrom = column.getHiddenFrom %}
+                                                {% set columnVisibleFrom = column.getVisibleFrom %}
+                                                {% set columnSearchCellId = hostId ~ '.table.column-search.' ~ columnName %}
 
-                                <twig:SylamentTables:SummaryRow
-                                    :id="hostId ~ '.table.group-summary.' ~ ((boundary.key ?? '')|url_encode)"
-                                    :columns="summaryColumns"
-                                    :heading="isGroupsOnly ? boundary.title : 'table.summary.subheadings.group'|trans({group: boundary.title|plain_text ~ ''}, domain: 'sylament-tables')"
-                                    :query="groupSummaryQuery"
-                                    :selectedState="component.getLiveComponent.getTableSummarySelectedState(groupSummaryQuery)"
-                                    :groupsOnly="isGroupsOnly"
-                                    {{ ...summaryPlaceholderCells }}
-                                />
-                            {% endif %}
-                        {% endfor %}
+                                                <td {{ sy_attrs({
+                                                    class: sy_classes('sy-ta-cell', {'sy-ta-individual-search-cell': isColumnIndividuallySearchable}, [
+                                                        columnHiddenFrom ? columnHiddenFrom ~ ':sy-ta-hidden' : null,
+                                                        columnVisibleFrom ? columnVisibleFrom ~ ':sy-ta-visible' : null,
+                                                    ]),
+                                                    id: columnSearchCellId,
+                                                }) }}>
+                                                    {% if isColumnIndividuallySearchable %}
+                                                        <twig:SylamentTables:SearchField
+                                                            :id="columnSearchCellId ~ '.input'"
+                                                            :label="columnAriaLabel ? 'table.fields.search.column_label'|trans({column: columnAriaLabel}, domain: 'sylament-tables') : 'table.fields.search.label'|trans(domain: 'sylament-tables')"
+                                                            :model="'tableColumnSearches.' ~ columnName"
+                                                            :value="component.getLiveComponent.getTableColumnSearch(columnName)"
+                                                            :onBlur="searchOnBlur"
+                                                            :debounceMs="searchDebounceMs"
+                                                        />
+                                                    {% endif %}
+                                                </td>
+                                            {% endfor %}
 
-                        {% if hasSummary %}
-                            <twig:SylamentTables:Summary
-                                :id="hostId ~ '.table.summary'"
-                                :columns="summaryColumns"
-                                :pluralRecordLabel="component.getPluralRecordLabel"
-                                :pageQuery="pageSummaryQuery"
-                                :allQuery="allSummaryQuery"
-                                :pageSelectedState="pageSummarySelectedState"
-                                :allSelectedState="allSummarySelectedState"
-                                :hasPageSummary="hasPageSummary"
-                                :hasAllSummary="hasAllSummary"
-                                :groupsOnly="isGroupsOnly"
-                                {{ ...summaryPlaceholderCells }}
-                            />
-                        {% endif %}
-                    </tbody>
-                </table>
-            {% endif %}
+                                            {% if not isReordering and records is not empty %}
+                                                {% if actionsAfterColumns %}<td class="sy-ta-cell"></td>{% endif %}
+                                                {% if checkboxTrailing %}<td class="sy-ta-cell"></td>{% endif %}
+                                                {% if actionsAfterCells %}<td class="sy-ta-cell"></td>{% endif %}
+                                            {% endif %}
+                                        </tr>
+                                    {% endblock table_column_searches %}
+                                {% endif %}
 
-            {% if records is empty %}
-                {% if emptyState %}
-                    {{ emptyState }}
-                {% else %}
-                    <div class="sy-ta-empty-state" role="status">
-                        <div class="sy-ta-empty-state-content">
-                            <div class="sy-ta-empty-state-icon-bg">
-                                <twig:SylamentSupport:Icon
-                                    :icon="emptyStateIcon ?? 'heroicons:x-mark'"
-                                    :alias="emptyStateIcon ? null : constant('Sylament\\Tables\\Twig\\TablesIconAlias::EMPTY_STATE')"
-                                    size="lg"
-                                />
-                            </div>
-                            <{{ emptyStateHeadingTag }} class="sy-ta-empty-state-heading">{{ component.getEmptyStateHeading }}</{{ emptyStateHeadingTag }}>
-                            {% if emptyStateDescription %}
-                                <p class="sy-ta-empty-state-description">{{ emptyStateDescription }}</p>
-                            {% endif %}
+                                {% for recordKey, record in records %}
+                                    {% set recordUrl = component.getRecordUrl(record) %}
+                                    {% set recordAction = component.getRecordAction(record) %}
+                                    {% set openRecordUrlInNewTab = component.shouldOpenRecordUrlInNewTab(record) %}
+                                    {% set recordLinkAttributes = recordUrl is not null ? component.getExtraRecordLinkAttributes(record) : {} %}
+                                    {% set recordIsSelectable = isSelectionEnabled and component.isRecordSelectable(record) %}
+                                    {% set boundary = groupBoundaries[recordKey] ?? null %}
 
-                            {% if emptyStateActions is not empty %}
-                                <div class="sy-ta-empty-state-actions">
-                                    {% for action in emptyStateActions %}
-                                        {{ renderComponent(action) }}
-                                    {% endfor %}
+                                    {% if boundary is not null and boundary.isFirstOfGroup and not isGroupsOnly %}
+                                        {% set groupKey = boundary.key %}
+                                        {% set groupTitle = boundary.title ~ '' %}
+                                        {% set groupTitleText = boundary.title|sy_plain_text ~ '' %}
+                                        {% set groupRowId = hostId ~ '.table.groups.' ~ ((groupKey ?? '')|url_encode) %}
+
+                                        {% set groupSelectionCell %}{% if isSelectionEnabled %}
+                                            {% set groupKeys = component.getLiveComponent.getGroupedSelectableTableRecordKeys(groupKey) %}
+                                            {% set groupSelectedCount = groupKeys|filter(key => component.getLiveComponent.isTableRecordSelected(key))|length %}
+
+                                            <td class="sy-ta-cell sy-ta-group-selection-cell">
+                                                <input {{ sy_attrs({
+                                                    type: 'checkbox',
+                                                    class: 'sy-checkbox sy-ta-group-checkbox',
+                                                    id: groupRowId ~ '.checkbox',
+                                                    checked: groupKeys is not empty and groupSelectedCount == groupKeys|length,
+                                                    'data-sy-group-keys': groupKeys|json_encode,
+                                                    'aria-label': 'table.fields.bulk_select_group.label'|trans({title: groupTitleText}, domain: 'sylament-tables'),
+                                                }, stimulus_target('sylament--tables--table', 'groupCheckbox'), stimulus_action('sylament--tables--table', 'toggleGroupRecords', 'change')) }}>
+                                            </td>
+                                        {% endif %}{% endset %}
+
+                                        {% block table_group_header %}
+                                            <tr {{ sy_attrs({
+                                                class: 'sy-ta-row sy-ta-group-header-row',
+                                                id: groupRowId,
+                                                'data-sy-group': groupTitle,
+                                            }) }}>
+                                                {% if actionsBeforeCells and checkboxLeading %}<td class="sy-ta-cell"></td>{% endif %}
+                                                {% if checkboxLeading %}{{ groupSelectionCell }}{% endif %}
+
+                                                {# The row spans every cell the thead emits but the ones it lays
+                                                   out itself — the checkbox cell, and the placeholder each of
+                                                   the two two-cell cases needs beside it. #}
+                                                <td {{ sy_attrs({
+                                                    class: 'sy-ta-group-header-cell',
+                                                    colspan: columnsCount
+                                                        - (isSelectionEnabled ? 1 : 0)
+                                                        - (isSelectionEnabled and checkboxLeading and hasRecordActions and actionsBeforeCells ? 1 : 0)
+                                                        - (isSelectionEnabled and checkboxTrailing and hasRecordActions and actionsAfterCells ? 1 : 0),
+                                                }) }}>
+                                                    <div {{ sy_attrs({
+                                                        class: sy_classes('sy-ta-group-header', {
+                                                            'sy-collapsible': groupCollapsible,
+                                                            'sy-collapsed': groupsCollapsed,
+                                                        }),
+                                                    }, groupCollapsible ? stimulus_action('sylament--tables--table', 'toggleGroup', 'click') : null) }}>
+                                                        <div>
+                                                            <{{ emptyStateHeadingTag }} class="sy-ta-group-heading">
+                                                                {%- if groupLabelPrefix is not empty %}{{ 'table.grouping.label_prefix'|trans({label: groupLabelText}, domain: 'sylament-tables') }}{% endif -%}
+                                                                {{- boundary.title -}}
+                                                            </{{ emptyStateHeadingTag }}>
+
+                                                            {% if boundary.description is not empty %}
+                                                                <p class="sy-ta-group-description">{{ boundary.description }}</p>
+                                                            {% endif %}
+                                                        </div>
+
+                                                        {% if groupCollapsible %}
+                                                            <twig:SylamentSupport:IconButton
+                                                                icon="heroicons:chevron-up-20-solid"
+                                                                :iconAlias="constant('Sylament\\Tables\\Twig\\TablesIconAlias::GROUPING_COLLAPSE_BUTTON')"
+                                                                size="sm"
+                                                                color="gray"
+                                                                :label="groupLabelPrefix is not empty ? 'table.grouping.label_prefix'|trans({label: groupLabelText}, domain: 'sylament-tables') ~ groupTitleText : groupTitleText"
+                                                                :aria-expanded="groupsCollapsed ? 'false' : 'true'"
+                                                                {{ ...stimulus_action('sylament--tables--table', 'toggleGroup', 'click') }}
+                                                            />
+                                                        {% endif %}
+                                                    </div>
+                                                </td>
+
+                                                {% if checkboxTrailing %}{{ groupSelectionCell }}{% if actionsAfterCells %}<td class="sy-ta-cell"></td>{% endif %}{% endif %}
+                                            </tr>
+                                        {% endblock table_group_header %}
+                                    {% endif %}
+
+                                    {% set actionsCell %}{% if hasRecordActions %}
+                                        {% block table_record_actions %}
+                                            <td class="sy-ta-cell">
+                                                <div class="sy-ta-actions">
+                                                    {% for action in recordActionsByKey[recordKey] ?? [] %}
+                                                        {{ sy_render_component(action) }}
+                                                    {% endfor %}
+                                                </div>
+                                            </td>
+                                        {% endblock table_record_actions %}
+                                    {% endif %}{% endset %}
+
+                                    {% set selectionCell %}{% if isSelectionEnabled %}
+                                        {% block table_record_checkbox %}
+                                            <td class="sy-ta-cell sy-ta-selection-cell">
+                                                {% if recordIsSelectable %}
+                                                    <input {{ sy_attrs({
+                                                        type: 'checkbox',
+                                                        class: 'sy-checkbox sy-ta-record-checkbox',
+                                                        value: recordKey,
+                                                        checked: component.getLiveComponent.isTableRecordSelected(recordKey),
+                                                        'aria-label': 'table.fields.bulk_select_record.label'|trans({key: recordKey}, domain: 'sylament-tables'),
+                                                    }, stimulus_target('sylament--tables--table', 'recordCheckbox'), stimulus_action('sylament--tables--table', 'toggleRecord', 'change')) }}>
+                                                {% endif %}
+                                            </td>
+                                        {% endblock table_record_checkbox %}
+                                    {% endif %}{% endset %}
+
+                                    {% if not isGroupsOnly %}
+                                        {% block table_record %}
+                                            <tr {{ sy_attrs({
+                                                class: sy_classes('sy-ta-row', {
+                                                    'sy-clickable': recordUrl is not null or recordAction is not null,
+                                                    'sy-striped': isStriped and (boundary is not null ? boundary.indexInGroup is odd : loop.index0 is odd),
+                                                    'sy-selected': recordIsSelectable and component.getLiveComponent.isTableRecordSelected(recordKey),
+                                                    'sy-collapsed': groupsCollapsed,
+                                                }, component.getRecordClasses(record)),
+                                                id: hostId ~ '.table.records.' ~ recordKey,
+                                                'data-sortable-item': isReordering ? recordKey : null,
+                                                'data-sy-group': boundary is not null ? boundary.title ~ '' : null,
+                                            }) }}>
+                                                {% if isReordering %}
+                                                    {# The record title only where the table names one, as Filament's does; an
+                                                       array row has no title to read, so it is named by its key. #}
+                                                    {% set reorderLabel = record is not iterable and (component.hasCustomRecordTitle or component.getRecordTitleAttribute is sy_filled) ? component.getRecordTitle(record) : recordKey %}
+                                                    {% set reorderDescriptionId = hostId ~ '.table.reorder.' ~ (recordKey|url_encode) %}
+
+                                                    <td class="sy-ta-cell sy-ta-reorder-handle-cell">
+                                                        <twig:SylamentSupport:IconButton
+                                                            class="sy-ta-reorder-handle"
+                                                            icon="heroicons:bars-2"
+                                                            :iconAlias="constant('Sylament\\Tables\\Twig\\TablesIconAlias::REORDER_HANDLE')"
+                                                            color="gray"
+                                                            aria-hidden="true"
+                                                            tabindex="-1"
+                                                            :data-sortable-handle="true"
+                                                        />
+
+                                                        <span {{ sy_attrs({
+                                                            id: reorderDescriptionId,
+                                                            class: 'sy-ta-sr-only',
+                                                            'data-reorder-description': recordKey,
+                                                            'data-reorder-label': reorderLabel,
+                                                        }, stimulus_target('sylament--tables--table', 'reorderDescription')) }}>{{ 'table.reordering.position'|trans({label: reorderLabel, position: loop.index, count: loop.length}, domain: 'sylament-tables') }}</span>
+
+                                                        <div class="sy-ta-sr-only">
+                                                            <button {{ sy_attrs({
+                                                                type: 'button',
+                                                                tabindex: '-1',
+                                                                disabled: loop.first,
+                                                                'aria-describedby': reorderDescriptionId,
+                                                                'data-reorder-direction': 'up',
+                                                            }, stimulus_action('sylament--tables--table', 'move', 'click')) }}>{{ 'table.actions.move_record_up.label'|trans({label: reorderLabel}, domain: 'sylament-tables') }}</button>
+
+                                                            <button {{ sy_attrs({
+                                                                type: 'button',
+                                                                tabindex: '-1',
+                                                                disabled: loop.last,
+                                                                'aria-describedby': reorderDescriptionId,
+                                                                'data-reorder-direction': 'down',
+                                                            }, stimulus_action('sylament--tables--table', 'move', 'click')) }}>{{ 'table.actions.move_record_down.label'|trans({label: reorderLabel}, domain: 'sylament-tables') }}</button>
+                                                        </div>
+                                                    </td>
+                                                {% endif %}
+                                                {% if actionsBeforeCells %}{{ actionsCell }}{% endif %}
+                                                {% if checkboxLeading %}{{ selectionCell }}{% endif %}
+                                                {% if actionsBeforeColumns %}{{ actionsCell }}{% endif %}
+                                                {% for column in columns %}
+                                                    {% do column.record(record) %}
+                                                    {% do column.recordKey(recordKey) %}
+                                                    {% do column.rowLoop(loop.parent.loop) %}
+
+                                                    {% set columnName = column.getName %}
+                                                    {% set columnAction = column.getAction %}
+                                                    {% set columnActionKind = column.getActionKind %}
+                                                    {% set columnUrl = column.getUrl %}
+                                                    {% set columnHasStateBasedUrls = column.hasStateBasedUrls %}
+                                                    {% set isColumnClickDisabled = column.isClickDisabled or isReordering %}
+                                                    {% set columnHiddenFrom = column.getHiddenFrom %}
+                                                    {% set columnVisibleFrom = column.getVisibleFrom %}
+
+                                                    {# The column arms interleave with the record ones rather than sitting
+                                                       above them: a column action suppresses the record url, a column url
+                                                       does not suppress the record action, and a state-based url draws its
+                                                       links inside the cell instead. #}
+                                                    {% set cellWrapperTag = (columnUrl or (recordUrl is not null and columnAction is null)) and not columnHasStateBasedUrls and not isColumnClickDisabled
+                                                        ? 'a'
+                                                        : ((columnAction or recordAction is not null) and not columnHasStateBasedUrls and not isColumnClickDisabled
+                                                            ? 'button'
+                                                            : 'div') %}
+
+                                                    {% if cellWrapperTag == 'a' %}
+                                                        {% set cellWrapperAttributes = {
+                                                            ...(columnUrl is null and recordUrl is not null ? recordLinkAttributes : {}),
+                                                            href: columnUrl ?: recordUrl,
+                                                            ...((columnUrl ? column.shouldOpenUrlInNewTab : openRecordUrlInNewTab) ? {target: '_blank'} : {}),
+                                                        } %}
+                                                    {% elseif cellWrapperTag == 'button' %}
+                                                        {% set cellWrapperAttributes = {
+                                                            type: 'button',
+                                                            'data-loading': 'addAttribute(disabled)',
+                                                            ...stimulus_action('live', 'action', parameters: columnActionKind == 'action'
+                                                                ? {action: 'mountAction', name: columnAction.getName, context: {recordKey: recordKey ~ '', table: true}}
+                                                                : (columnActionKind == 'closure'
+                                                                    ? {action: 'callTableColumnAction', name: columnName, recordKey: recordKey ~ ''}
+                                                                    : (component.getAction(recordAction)
+                                                                        ? {action: 'mountAction', name: recordAction, context: {recordKey: recordKey ~ '', table: true}}
+                                                                        : {action: recordAction, recordKey: recordKey ~ ''}))),
+                                                        } %}
+                                                    {% else %}
+                                                        {% set cellWrapperAttributes = {} %}
+                                                    {% endif %}
+
+                                                    {% block table_record_cell %}
+                                                        <td {{ sy_attrs({
+                                                            class: sy_classes('sy-ta-cell', column.getCellClassName, column.getAlignmentClass, column.getVerticalAlignmentClass, [
+                                                                columnHiddenFrom ? columnHiddenFrom ~ ':sy-ta-hidden' : null,
+                                                                columnVisibleFrom ? columnVisibleFrom ~ ':sy-ta-visible' : null,
+                                                            ]),
+                                                            id: hostId ~ '.table.record.' ~ recordKey ~ '.column.' ~ columnName,
+                                                        }, column.getExtraCellAttributes) }}>
+                                                            <{{ cellWrapperTag }} {{ sy_attrs({
+                                                                class: sy_classes('sy-ta-col', {'sy-ta-col-has-column-url': cellWrapperTag == 'a' and columnUrl}),
+                                                            }, cellWrapperAttributes) }}>{{ sy_render_component(column) }}</{{ cellWrapperTag }}>
+                                                        </td>
+                                                    {% endblock table_record_cell %}
+                                                {% endfor %}
+                                                {% if actionsAfterColumns %}{{ actionsCell }}{% endif %}
+                                                {% if checkboxTrailing %}{{ selectionCell }}{% endif %}
+                                                {% if actionsAfterCells %}{{ actionsCell }}{% endif %}
+                                            </tr>
+                                        {% endblock table_record %}
+                                    {% endif %}
+
+                                    {% if hasSummary and boundary is not null and boundary.isLastOfGroup and (isGroupsOnly or (boundary.title ~ '') != '') %}
+                                        {% set groupSummaryQuery = component.getLiveComponent.getGroupedTableSummaryQuery(record) %}
+
+                                        {% block table_group_summary %}
+                                            <twig:SylamentTables:SummaryRow
+                                                :id="hostId ~ '.table.group-summary.' ~ ((boundary.key ?? '')|url_encode)"
+                                                :columns="summaryColumns"
+                                                :heading="isGroupsOnly ? boundary.title : 'table.summary.subheadings.group'|trans({group: boundary.title|sy_plain_text ~ ''}, domain: 'sylament-tables')"
+                                                :query="groupSummaryQuery"
+                                                :selectedState="component.getLiveComponent.getTableSummarySelectedState(groupSummaryQuery)"
+                                                :groupsOnly="isGroupsOnly"
+                                                {{ ...summaryPlaceholderCells }}
+                                            />
+                                        {% endblock table_group_summary %}
+                                    {% endif %}
+                                {% endfor %}
+
+                                {% if hasSummary %}
+                                    {% block table_summary %}
+                                        <twig:SylamentTables:Summary
+                                            :id="hostId ~ '.table.summary'"
+                                            :columns="summaryColumns"
+                                            :pluralRecordLabel="component.getPluralRecordLabel"
+                                            :pageQuery="pageSummaryQuery"
+                                            :allQuery="allSummaryQuery"
+                                            :pageSelectedState="pageSummarySelectedState"
+                                            :allSelectedState="allSummarySelectedState"
+                                            :hasPageSummary="hasPageSummary"
+                                            :hasAllSummary="hasAllSummary"
+                                            :groupsOnly="isGroupsOnly"
+                                            {{ ...summaryPlaceholderCells }}
+                                        />
+                                    {% endblock table_summary %}
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    {% endblock table_records_table %}
+                {% endif %}
+
+                {% if records is empty %}
+                    {% block table_empty_state %}
+                        {% if emptyState %}
+                            {{ emptyState }}
+                        {% else %}
+                            <div class="sy-ta-empty-state" role="status">
+                                <div class="sy-ta-empty-state-content">
+                                    <div class="sy-ta-empty-state-icon-bg">
+                                        <twig:SylamentSupport:Icon
+                                            :icon="emptyStateIcon ?? 'heroicons:x-mark'"
+                                            :alias="emptyStateIcon ? null : constant('Sylament\\Tables\\Twig\\TablesIconAlias::EMPTY_STATE')"
+                                            size="lg"
+                                        />
+                                    </div>
+                                    <{{ emptyStateHeadingTag }} class="sy-ta-empty-state-heading">{{ component.getEmptyStateHeading }}</{{ emptyStateHeadingTag }}>
+                                    {% if emptyStateDescription %}
+                                        <p class="sy-ta-empty-state-description">{{ emptyStateDescription }}</p>
+                                    {% endif %}
+
+                                    {% if emptyStateActions is not empty %}
+                                        <div class="sy-ta-empty-state-actions">
+                                            {% for action in emptyStateActions %}
+                                                {{ sy_render_component(action) }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
                                 </div>
-                            {% endif %}
-                        </div>
-                    </div>
+                            </div>
+                        {% endif %}
+                    {% endblock table_empty_state %}
                 {% endif %}
             {% endif %}
-        {% endif %}
+        {% endblock table_content %}
+
+        {{ sy_render_hook('tables::content.after', scopes: hostClass, data: {hasPagination: hasPagination, records: records, table: component}) }}
 
         {% if filtersBelowContent %}
-            <div class="sy-ta-filters-below-content-ctn">{{ filtersPanel }}</div>
+            {% block table_filters_below_content %}
+                <div class="sy-ta-filters-below-content-ctn">{{ filtersPanel }}</div>
+            {% endblock table_filters_below_content %}
         {% endif %}
 
         {% if footerVisible %}
-            <twig:SylamentSupport:Pagination
-                :paginator="paginator"
-                :pageOptions="component.getPaginationPageOptions"
-                :extremeLinks="component.hasExtremePaginationLinks"
-                :currentPerPage="component.getLiveComponent.getTableRecordsPerPage"
-            />
+            {% block table_pagination %}
+                <twig:SylamentSupport:Pagination
+                    :paginator="paginator"
+                    :pageOptions="component.getPaginationPageOptions"
+                    :extremeLinks="component.hasExtremePaginationLinks"
+                    :currentPerPage="component.getLiveComponent.getTableRecordsPerPage"
+                />
+            {% endblock table_pagination %}
         {% endif %}
     </div>
 </div>

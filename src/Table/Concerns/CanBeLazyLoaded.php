@@ -24,7 +24,7 @@ trait CanBeLazyLoaded
 
     /**
      * Whether the records may be read at all. Every records-touching read in the
-     * partial is gated on it, so a deferred first render reaches the database
+     * partial is gated on it, so a lazy-loaded first render reaches the database
      * for nothing.
      */
     public function isLoaded(): bool

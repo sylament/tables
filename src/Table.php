@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Sylament\Tables;
 
-use Closure;
 use Sylament\Schemas\Components\Concerns\CanAccessAssociations;
 use Sylament\Schemas\Components\Concerns\CanAccessProperties;
+use Sylament\Support\Components\Concerns\HasExtraAttributes;
+use Sylament\Support\Components\Concerns\HasIconManager;
 use Sylament\Support\Components\ViewComponent;
 use Sylament\Support\Concerns\HasDefaultDataFormattingSettings;
 use Sylament\Support\Evaluation\ClosureParameter;
@@ -26,6 +27,7 @@ use Sylament\Tables\Table\Concerns\HasAggregateValues;
 use Sylament\Tables\Table\Concerns\HasBulkActions;
 use Sylament\Tables\Table\Concerns\HasColumnManager;
 use Sylament\Tables\Table\Concerns\HasColumns;
+use Sylament\Tables\Table\Concerns\HasContent;
 use Sylament\Tables\Table\Concerns\HasEmptyState;
 use Sylament\Tables\Table\Concerns\HasFilterIndicators;
 use Sylament\Tables\Table\Concerns\HasFilters;
@@ -61,13 +63,16 @@ class Table extends ViewComponent
     use HasBulkActions;
     use HasColumnManager;
     use HasColumns;
+    use HasContent;
     use HasDefaultDataFormattingSettings;
     use HasEmptyState;
+    use HasExtraAttributes;
     use HasFilterIndicators;
     use HasFilters;
     use HasHeader;
     use HasHeaderActions;
     use HasHeadings;
+    use HasIconManager;
     use HasQuery;
     use HasQueryStringIdentifier;
     use HasRecordAction;
@@ -79,7 +84,7 @@ class Table extends ViewComponent
 
     protected string $evaluationIdentifier = 'table';
 
-    protected string|Closure|null $template = '@SylamentTables/partials/Table/index.html.twig';
+    protected string $template = '@SylamentTables/partials/Table/index.html.twig';
 
     public static function make(InteractsWithTable $liveComponent): static
     {
@@ -90,6 +95,18 @@ class Table extends ViewComponent
         $table->configure();
 
         return $table;
+    }
+
+    /**
+     * The host's class, the one scope every table render hook is rendered under, as Filament's pass `$livewire::class`.
+     *
+     * @internal
+     *
+     * @return class-string<InteractsWithTable>
+     */
+    public function getLiveComponentClass(): string
+    {
+        return $this->getLiveComponent()::class;
     }
 
     protected function setUp(): void

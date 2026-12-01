@@ -27,6 +27,9 @@ trait CanUpdateState
 
     protected ?Closure $afterStateUpdated = null;
 
+    /**
+     * @internal the service `setManagerRegistry()` injects
+     */
     protected ?ManagerRegistry $managerRegistry = null;
 
     #[Required]
@@ -192,6 +195,8 @@ trait CanUpdateState
     /**
      * Whether the cell's control speaks `checked` rather than `value`, which the
      * two boolean columns answer true.
+     *
+     * @internal
      */
     protected function hasBooleanClientState(): bool
     {
@@ -201,6 +206,8 @@ trait CanUpdateState
     /**
      * The manager that owns the record's class — the table query's, else the
      * registry's.
+     *
+     * @internal
      */
     protected function getEntityManagerForRecord(object $record): EntityManagerInterface
     {

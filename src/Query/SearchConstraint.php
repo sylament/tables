@@ -9,6 +9,9 @@ use Doctrine\ORM\QueryBuilder;
 use LogicException;
 use Sylament\Schemas\Query\QueryAliases;
 
+/**
+ * @internal
+ */
 final class SearchConstraint
 {
     /**

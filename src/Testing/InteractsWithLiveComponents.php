@@ -4,28 +4,23 @@ declare(strict_types=1);
 
 namespace Sylament\Tables\Testing;
 
-use LogicException;
 use Sylament\Actions\Testing\InteractsWithLiveComponents as BaseInteractsWithLiveComponents;
-use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 
 /**
  * For a `KernelTestCase`, as UX's trait is.
+ *
+ * @template TTestable of Testable = Testable
  */
 trait InteractsWithLiveComponents
 {
+    /** @use BaseInteractsWithLiveComponents<TTestable> */
     use BaseInteractsWithLiveComponents;
 
     /**
-     * @param array<string, mixed> $data
+     * @return class-string<TTestable>
      */
-    protected function createLiveComponent(string $name, array $data = [], ?KernelBrowser $client = null): Testable
+    protected function getTestableClass(): string
     {
-        $client ??= self::getContainer()->get('test.client');
-
-        if (!$client instanceof KernelBrowser) {
-            throw new LogicException('The kernel has no [test.client]: turn framework.test on.');
-        }
-
-        return new Testable($this->createTestLiveComponent($name, $data, $client), $client);
+        return Testable::class;
     }
 }

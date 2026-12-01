@@ -17,6 +17,7 @@ use Sylament\Schemas\Query\SortDirections;
 use Sylament\Support\Components\Component;
 use Sylament\Support\Contracts\HasLabel;
 use Sylament\Support\Evaluation\ClosureParameter;
+use Sylament\Support\Twig\Template;
 use Sylament\Tables\Grouping\Concerns\BelongsToTable;
 use Sylament\Tables\Query\ColumnPathResolver;
 use Sylament\Tables\Query\Hop;
@@ -53,7 +54,7 @@ class Group extends Component
 
     protected ?Closure $scopeQueryByKeyUsing = null;
 
-    protected string|Markup|TranslatableInterface|Closure|null $label = null;
+    protected string|Markup|Template|TranslatableInterface|Closure|null $label = null;
 
     protected string $id;
 
@@ -127,7 +128,7 @@ class Group extends Component
         return $this;
     }
 
-    public function label(string|Markup|TranslatableInterface|Closure|null $label): static
+    public function label(string|Markup|Template|TranslatableInterface|Closure|null $label): static
     {
         $this->label = $label;
 
@@ -218,7 +219,7 @@ class Group extends Component
         $label = $this->evaluate($this->label);
 
         if ($label !== null) {
-            return $this->translateText($label);
+            return $this->translateText($this->renderTemplate($label));
         }
 
         return (string) u($this->getId())

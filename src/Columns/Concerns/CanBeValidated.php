@@ -137,6 +137,8 @@ trait CanBeValidated
     }
 
     /**
+     * @internal
+     *
      * @return list<Constraint>
      */
     protected function buildValidationConstraints(): array
@@ -173,6 +175,8 @@ trait CanBeValidated
     }
 
     /**
+     * @internal
+     *
      * @param  list<Constraint> $constraints
      * @return list<Constraint>
      */
@@ -219,6 +223,8 @@ trait CanBeValidated
      * null a blank cell writes — so the blank is a refusal shown under the
      * control rather than the type error the write would otherwise raise. False
      * on a lane with no record class to read a type off.
+     *
+     * @internal
      */
     protected function isRequiredByRecord(): bool
     {
@@ -242,6 +248,8 @@ trait CanBeValidated
      * object, a collection and an unreadable type ask for nothing either — the
      * enum arm is the option `Choice` and the state cast's. Null on a lane with
      * no record class to read a type off.
+     *
+     * @internal
      */
     protected function getRecordTypeConstraint(): ?Type
     {

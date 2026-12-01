@@ -14,33 +14,39 @@
 {% set footerVisible = applyRendered or resetInFooter %}
 {% set resetAttributes = stimulus_action('live', 'action', parameters: {action: 'resetTableFiltersForm'}) %}
 
-<div {{ attributes.defaults({class: classes('sy sy-ta-filters')}) }}>
-    <div class="sy-ta-filters-header">
-        <{{ headingTag }} class="sy-ta-filters-heading">{{ 'table.filters.heading'|trans(domain: 'sylament-tables') }}</{{ headingTag }}>
+<div {{ attributes.defaults({class: sy_classes('sy sy-ta-filters')}) }}>
+    {% block filters_header %}
+        <div class="sy-ta-filters-header">
+            <{{ headingTag }} class="sy-ta-filters-heading">{{ 'table.filters.heading'|trans(domain: 'sylament-tables') }}</{{ headingTag }}>
 
-        {% if not resetInFooter %}
-            <div class="sy-ta-filters-header-actions">
-                <twig:SylamentSupport:Link
-                    tag="button"
-                    color="danger"
-                    size="sm"
-                    {{ ...resetAttributes }}
-                >{{ 'table.filters.actions.reset.label'|trans(domain: 'sylament-tables') }}</twig:SylamentSupport:Link>
-            </div>
-        {% endif %}
-    </div>
-
-    {{ schema }}
-
-    {% if footerVisible %}
-        <div class="sy-ta-filters-actions-ctn">
-            {% if applyRendered %}
-                {{ renderComponent(applyAction) }}
-            {% endif %}
-
-            {% if resetInFooter %}
-                <twig:SylamentSupport:Button color="danger" size="sm" {{ ...resetAttributes }}>{{ 'table.filters.actions.reset.label'|trans(domain: 'sylament-tables') }}</twig:SylamentSupport:Button>
+            {% if not resetInFooter %}
+                <div class="sy-ta-filters-header-actions">
+                    <twig:SylamentSupport:Link
+                        tag="button"
+                        color="danger"
+                        size="sm"
+                        {{ ...resetAttributes }}
+                    >{{ 'table.filters.actions.reset.label'|trans(domain: 'sylament-tables') }}</twig:SylamentSupport:Link>
+                </div>
             {% endif %}
         </div>
+    {% endblock filters_header %}
+
+    {% block filters_content %}
+        {{ schema }}
+    {% endblock filters_content %}
+
+    {% if footerVisible %}
+        {% block filters_footer %}
+            <div class="sy-ta-filters-actions-ctn">
+                {% if applyRendered %}
+                    {{ sy_render_component(applyAction) }}
+                {% endif %}
+
+                {% if resetInFooter %}
+                    <twig:SylamentSupport:Button color="danger" size="sm" {{ ...resetAttributes }}>{{ 'table.filters.actions.reset.label'|trans(domain: 'sylament-tables') }}</twig:SylamentSupport:Button>
+                {% endif %}
+            </div>
+        {% endblock filters_footer %}
     {% endif %}
 </div>

@@ -9,6 +9,7 @@ use Closure;
 use InvalidArgumentException;
 use Sylament\Actions\Action;
 use Sylament\Actions\ActionGroup;
+use Sylament\Support\Twig\Template;
 use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Twig\Markup;
@@ -17,24 +18,24 @@ use function Sylament\Support\wrap;
 
 trait HasEmptyState
 {
-    protected Markup|Closure|null $emptyState = null;
+    protected Markup|Template|Closure|null $emptyState = null;
 
     /**
      * @var list<Action|ActionGroup>
      */
     protected array $emptyStateActions = [];
 
-    protected string|Markup|TranslatableInterface|Closure|null $emptyStateHeading = null;
+    protected string|Markup|Template|TranslatableInterface|Closure|null $emptyStateHeading = null;
 
-    protected string|Markup|TranslatableInterface|Closure|null $emptyStateDescription = null;
+    protected string|Markup|Template|TranslatableInterface|Closure|null $emptyStateDescription = null;
 
-    protected string|BackedEnum|Markup|Closure|null $emptyStateIcon = null;
+    protected string|BackedEnum|Markup|Template|Closure|null $emptyStateIcon = null;
 
     /**
      * The whole-block escape hatch: set, it replaces the icon, heading,
      * description and actions rather than joining them.
      */
-    public function emptyState(Markup|Closure|null $emptyState): static
+    public function emptyState(Markup|Template|Closure|null $emptyState): static
     {
         $this->emptyState = $emptyState;
 
@@ -84,21 +85,21 @@ trait HasEmptyState
         return $this;
     }
 
-    public function emptyStateHeading(string|Markup|TranslatableInterface|Closure|null $heading): static
+    public function emptyStateHeading(string|Markup|Template|TranslatableInterface|Closure|null $heading): static
     {
         $this->emptyStateHeading = $heading;
 
         return $this;
     }
 
-    public function emptyStateDescription(string|Markup|TranslatableInterface|Closure|null $description): static
+    public function emptyStateDescription(string|Markup|Template|TranslatableInterface|Closure|null $description): static
     {
         $this->emptyStateDescription = $description;
 
         return $this;
     }
 
-    public function emptyStateIcon(string|BackedEnum|Markup|Closure|null $icon): static
+    public function emptyStateIcon(string|BackedEnum|Markup|Template|Closure|null $icon): static
     {
         $this->emptyStateIcon = $icon;
 
@@ -107,7 +108,7 @@ trait HasEmptyState
 
     public function getEmptyState(): ?Markup
     {
-        return $this->evaluate($this->emptyState);
+        return $this->renderTemplate($this->evaluate($this->emptyState));
     }
 
     /**
@@ -125,16 +126,16 @@ trait HasEmptyState
     {
         $heading = $this->evaluate($this->emptyStateHeading) ?? new TranslatableMessage('table.empty.heading', ['model' => $this->getPluralRecordLabel()], 'sylament-tables');
 
-        return $this->translateText($heading);
+        return $this->translateText($this->renderTemplate($heading));
     }
 
     public function getEmptyStateDescription(): string|Markup|null
     {
-        return $this->translateText($this->evaluate($this->emptyStateDescription));
+        return $this->translateText($this->renderTemplate($this->evaluate($this->emptyStateDescription)));
     }
 
     public function getEmptyStateIcon(): string|BackedEnum|Markup|null
     {
-        return $this->evaluate($this->emptyStateIcon);
+        return $this->renderTemplate($this->evaluate($this->emptyStateIcon));
     }
 }

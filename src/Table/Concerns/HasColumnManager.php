@@ -4,18 +4,14 @@ declare(strict_types=1);
 
 namespace Sylament\Tables\Table\Concerns;
 
-use BackedEnum;
 use Closure;
 use Sylament\Actions\Action;
 use Sylament\Support\Enums\Size;
-use Sylament\Support\Icons\IconManager;
 use Sylament\Tables\Columns\Column;
 use Sylament\Tables\Enums\ColumnManagerLayout;
 use Sylament\Tables\Enums\ColumnManagerResetActionPosition;
 use Sylament\Tables\Twig\TablesIconAlias;
 use Symfony\Component\Translation\TranslatableMessage;
-use Symfony\Contracts\Service\Attribute\Required;
-use Twig\Markup;
 
 trait HasColumnManager
 {
@@ -47,14 +43,6 @@ trait HasColumnManager
     protected Action|Closure|null $modifyColumnManagerTriggerActionUsing = null;
 
     protected Action|Closure|null $modifyColumnManagerApplyActionUsing = null;
-
-    private ?IconManager $columnManagerIconManager = null;
-
-    #[Required]
-    public function setColumnManagerIconManager(IconManager $iconManager): void
-    {
-        $this->columnManagerIconManager = $iconManager;
-    }
 
     public function columnManager(bool|Closure|null $condition = true): static
     {
@@ -240,7 +228,7 @@ trait HasColumnManager
         $action = Action::make('openColumnManager')
             ->label(new TranslatableMessage('table.actions.column_manager.label', domain: 'sylament-tables'))
             ->iconButton()
-            ->icon($this->resolveColumnManagerIcon(TablesIconAlias::ACTIONS_COLUMN_MANAGER, 'heroicons:view-columns-20-solid'))
+            ->icon($this->resolveIcon(TablesIconAlias::ACTIONS_COLUMN_MANAGER, 'heroicons:view-columns-20-solid'))
             ->color('gray')
             ->liveComponentClickHandlerEnabled(false)
             ->table($this);
@@ -269,18 +257,5 @@ trait HasColumnManager
             ->table($this);
 
         return $this->evaluate($this->modifyColumnManagerApplyActionUsing, ['action' => $action]) ?? $action;
-    }
-
-    /**
-     * The manager arrives through a setter of this trait's own name: `Table`
-     * flattens `CanReorderRecords`' `setIconManager()` into the same class, and
-     * a second setter under that name is a trait collision rather than a second
-     * injection. A table built outside the container — a unit fixture — falls
-     * back to a bare manager, which resolves no alias and answers the fallback
-     * glyph rather than failing to build the action.
-     */
-    private function resolveColumnManagerIcon(string $alias, string $fallback): string|BackedEnum|Markup
-    {
-        return ($this->columnManagerIconManager ??= new IconManager())->resolve($alias) ?? $fallback;
     }
 }

@@ -4,15 +4,11 @@ declare(strict_types=1);
 
 namespace Sylament\Tables\Table\Concerns;
 
-use BackedEnum;
 use Closure;
 use Sylament\Actions\Action;
-use Sylament\Support\Icons\IconManager;
 use Sylament\Tables\Grouping\Group;
 use Sylament\Tables\Twig\TablesIconAlias;
 use Symfony\Component\Translation\TranslatableMessage;
-use Symfony\Contracts\Service\Attribute\Required;
-use Twig\Markup;
 
 trait CanGroupRecords
 {
@@ -38,17 +34,7 @@ trait CanGroupRecords
     /**
      * @var array<string, Group>
      */
-    private array $cachedGroups = [];
-
-    private bool $hasCachedGroups = false;
-
-    private ?IconManager $groupingIconManager = null;
-
-    #[Required]
-    public function setGroupingIconManager(IconManager $iconManager): void
-    {
-        $this->groupingIconManager = $iconManager;
-    }
+    protected ?array $cachedGroups;
 
     /**
      * @param array<string|Group>|Closure $groups
@@ -111,14 +97,13 @@ trait CanGroupRecords
 
     /**
      * The groups the user may choose between, keyed by id and each bound to this
-     * table. Memoised behind a flag rather than behind the array itself, since a
-     * table declaring none memoises `[]` legitimately.
+     * table.
      *
      * @return array<string, Group>
      */
     public function getGroups(): array
     {
-        if ($this->hasCachedGroups) {
+        if (isset($this->cachedGroups)) {
             return $this->cachedGroups;
         }
 
@@ -131,8 +116,6 @@ trait CanGroupRecords
 
             $groups[$group->getId()] = $group->table($this);
         }
-
-        $this->hasCachedGroups = true;
 
         return $this->cachedGroups = $groups;
     }
@@ -210,24 +193,11 @@ trait CanGroupRecords
         $action = Action::make('groupRecords')
             ->label(new TranslatableMessage('table.actions.group.label', domain: 'sylament-tables'))
             ->iconButton()
-            ->icon($this->resolveGroupingIcon(TablesIconAlias::ACTIONS_GROUP, 'heroicons:rectangle-stack-20-solid'))
+            ->icon($this->resolveIcon(TablesIconAlias::ACTIONS_GROUP, 'heroicons:rectangle-stack-20-solid'))
             ->color('gray')
             ->liveComponentClickHandlerEnabled(false)
             ->table($this);
 
         return $this->evaluate($this->modifyGroupRecordsTriggerActionUsing, ['action' => $action]) ?? $action;
-    }
-
-    /**
-     * The manager arrives through a setter of this trait's own name: `Table`
-     * flattens `CanReorderRecords`' `setIconManager()` into the same class, and a
-     * second setter under that name is a trait collision rather than a second
-     * injection. A table built outside the container — a unit fixture — falls
-     * back to a bare manager, which resolves no alias and answers the fallback
-     * glyph rather than failing to build the action.
-     */
-    private function resolveGroupingIcon(string $alias, string $fallback): string|BackedEnum|Markup
-    {
-        return ($this->groupingIconManager ??= new IconManager())->resolve($alias) ?? $fallback;
     }
 }

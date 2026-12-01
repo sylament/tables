@@ -9,6 +9,7 @@ use Closure;
 use LogicException;
 use Sylament\Support\Contracts\HasIcon as IconContract;
 use Sylament\Support\Enums\IconPosition;
+use Sylament\Support\Twig\Template;
 use Sylament\Tables\Columns\Column;
 use Twig\Markup;
 
@@ -17,11 +18,11 @@ use function Sylament\Support\filled;
 
 trait HasIcon
 {
-    protected string|BackedEnum|Markup|bool|Closure|null $icon = null;
+    protected string|BackedEnum|Markup|Template|bool|Closure|null $icon = null;
 
     protected IconPosition|string|Closure|null $iconPosition = null;
 
-    public function icon(string|BackedEnum|Markup|bool|Closure|null $icon): static
+    public function icon(string|BackedEnum|Markup|Template|bool|Closure|null $icon): static
     {
         $this->icon = $icon;
 
@@ -63,9 +64,9 @@ trait HasIcon
 
     public function getIcon(mixed $state): string|BackedEnum|Markup|null
     {
-        $icon = $this->evaluate($this->icon, [
+        $icon = $this->renderTemplate($this->evaluate($this->icon, [
             'state' => $state,
-        ]);
+        ]));
 
         if ($icon === true) {
             throw new LogicException(sprintf('Icon of column [%s] must be an icon name, an enum, markup, or false; true given.', $this->getName()));
@@ -106,6 +107,9 @@ trait HasIcon
         return $this->icon !== null && $this->icon !== false;
     }
 
+    /**
+     * @internal
+     */
     protected function evaluateIconCondition(Closure $condition, mixed $state): mixed
     {
         return $this->evaluate($condition, [

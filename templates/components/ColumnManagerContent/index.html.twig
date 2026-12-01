@@ -15,43 +15,45 @@
 {% set listAttributes = reorderable
     ? stimulus_controller(sortableController, {
         animationDuration: reorderAnimationDuration,
-    })|stimulus_action(controller, 'reorder', sortableController ~ ':end')
+    })|stimulus_action(controller, 'reorder', 'sy:sortable-end')
     : null %}
 
-<div {{ attrs({class: 'sy sy-ta-col-manager-content'}, stimulus_controller(controller, {live: live})) }}>
-    <div {{ attrs({class: 'sy-ta-col-manager-items'}, grid(gridColumns, constant('Sylament\\Support\\Enums\\GridDirection::Column')), listAttributes) }}>
+<div {{ sy_attrs({class: 'sy sy-ta-col-manager-content'}, stimulus_controller(controller, {live: live})) }}>
+    <div {{ sy_attrs({class: 'sy-ta-col-manager-items'}, sy_grid(gridColumns, constant('Sylament\\Support\\Enums\\GridDirection::Column')), listAttributes) }}>
         {% for item in items %}
-            <div {{ attrs({
-                class: 'sy-ta-col-manager-item',
-                'data-sortable-item': reorderable ? 'column::' ~ item.name : null,
-            }) }}>
-                <label class="sy-ta-col-manager-label">
-                    {% if toggleable %}
-                        <input {{ attrs({
-                            type: 'checkbox',
-                            class: 'sy-checkbox sy-ta-col-manager-checkbox',
-                            id: hostId ? hostId ~ '.table.column-manager.' ~ item.name : null,
-                            value: item.name,
-                            checked: item.isToggled,
-                            disabled: not item.isToggleable,
-                        }, stimulus_target(controller, 'checkbox'), stimulus_action(controller, 'toggle', 'change')) }}>
+            {% block column_manager_content_item %}
+                <div {{ sy_attrs({
+                    class: 'sy-ta-col-manager-item',
+                    'data-sortable-item': reorderable ? 'column::' ~ item.name : null,
+                }) }}>
+                    <label class="sy-ta-col-manager-label">
+                        {% if toggleable %}
+                            <input {{ sy_attrs({
+                                type: 'checkbox',
+                                class: 'sy-checkbox sy-ta-col-manager-checkbox',
+                                id: hostId ? hostId ~ '.table.column-manager.' ~ item.name : null,
+                                value: item.name,
+                                checked: item.isToggled,
+                                disabled: not item.isToggleable,
+                            }, stimulus_target(controller, 'checkbox'), stimulus_action(controller, 'toggle', 'change')) }}>
+                        {% endif %}
+
+                        <span class="sy-ta-col-manager-item-label">{{ item.label }}</span>
+                    </label>
+
+                    {% if reorderable %}
+                        <twig:SylamentSupport:IconButton
+                            class="sy-ta-col-manager-reorder-handle"
+                            icon="heroicons:bars-2"
+                            :iconAlias="constant('Sylament\\Tables\\Twig\\TablesIconAlias::REORDER_HANDLE')"
+                            color="gray"
+                            size="sm"
+                            :label="'table.column_manager.actions.reorder.label'|trans({column: item.name}, domain: 'sylament-tables')"
+                            :data-sortable-handle="true"
+                        />
                     {% endif %}
-
-                    <span class="sy-ta-col-manager-item-label">{{ item.label }}</span>
-                </label>
-
-                {% if reorderable %}
-                    <twig:SylamentSupport:IconButton
-                        class="sy-ta-col-manager-reorder-handle"
-                        icon="heroicons:bars-2"
-                        :iconAlias="constant('Sylament\\Tables\\Twig\\TablesIconAlias::REORDER_HANDLE')"
-                        color="gray"
-                        size="sm"
-                        :label="'table.column_manager.actions.reorder.label'|trans({column: item.name}, domain: 'sylament-tables')"
-                        :data-sortable-handle="true"
-                    />
-                {% endif %}
-            </div>
+                </div>
+            {% endblock column_manager_content_item %}
         {% endfor %}
     </div>
 </div>

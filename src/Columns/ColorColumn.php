@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Sylament\Tables\Columns;
 
 use BackedEnum;
-use Closure;
 use Stringable;
 use Sylament\Support\Components\Concerns\CanBeCopied;
 use Sylament\Support\Components\Concerns\CanWrap;
@@ -21,7 +20,7 @@ class ColorColumn extends Column
     use CanBeCopied;
     use CanWrap;
 
-    protected string|Closure|null $template = '@SylamentTables/partials/ColorColumn/index.html.twig';
+    protected string $template = '@SylamentTables/partials/ColorColumn/index.html.twig';
 
     /**
      * The cell's swatches, one entry per state value: the sanitized CSS colour the

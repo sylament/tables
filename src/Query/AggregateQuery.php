@@ -13,6 +13,9 @@ use LogicException;
 use Sylament\Schemas\Identity\IdentifierConstraint;
 use Sylament\Schemas\Identity\KeySelection;
 
+/**
+ * @internal
+ */
 final class AggregateQuery
 {
     /**

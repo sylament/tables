@@ -4,20 +4,16 @@ declare(strict_types=1);
 
 namespace Sylament\Tables\Table\Concerns;
 
-use BackedEnum;
 use Closure;
 use LogicException;
 use Sylament\Actions\Action;
 use Sylament\Schemas\Components\Group;
 use Sylament\Support\Enums\Size;
-use Sylament\Support\Icons\IconManager;
 use Sylament\Tables\Enums\FiltersLayout;
 use Sylament\Tables\Enums\FiltersResetActionPosition;
 use Sylament\Tables\Filters\BaseFilter;
 use Sylament\Tables\Twig\TablesIconAlias;
 use Symfony\Component\Translation\TranslatableMessage;
-use Symfony\Contracts\Service\Attribute\Required;
-use Twig\Markup;
 
 trait HasFilters
 {
@@ -50,14 +46,6 @@ trait HasFilters
     protected Action|Closure|null $modifyFiltersApplyActionUsing = null;
 
     protected Action|Closure|null $modifyFiltersRemoveAllActionUsing = null;
-
-    private ?IconManager $filtersIconManager = null;
-
-    #[Required]
-    public function setFiltersIconManager(IconManager $iconManager): void
-    {
-        $this->filtersIconManager = $iconManager;
-    }
 
     public function persistFiltersInSession(bool|Closure $condition = true): static
     {
@@ -354,7 +342,7 @@ trait HasFilters
         $action = Action::make('openFilters')
             ->label(new TranslatableMessage('table.actions.filter.label', domain: 'sylament-tables'))
             ->iconButton()
-            ->icon($this->resolveFiltersIcon(TablesIconAlias::ACTIONS_FILTER, 'heroicons:funnel-20-solid'))
+            ->icon($this->resolveIcon(TablesIconAlias::ACTIONS_FILTER, 'heroicons:funnel-20-solid'))
             ->color('gray')
             ->liveComponentClickHandlerEnabled(false)
             ->table($this);
@@ -396,7 +384,7 @@ trait HasFilters
             ->label(new TranslatableMessage('table.filters.actions.remove_all.label', domain: 'sylament-tables'))
             ->action('removeTableFilters')
             ->iconButton()
-            ->icon($this->resolveFiltersIcon(TablesIconAlias::FILTERS_REMOVE_ALL_BUTTON, 'heroicons:x-mark-20-solid'))
+            ->icon($this->resolveIcon(TablesIconAlias::FILTERS_REMOVE_ALL_BUTTON, 'heroicons:x-mark-20-solid'))
             ->color('gray')
             ->defaultSize(Size::Small)
             ->table($this);
@@ -406,19 +394,6 @@ trait HasFilters
         $action->extraAttributes(['class' => 'sy-ta-filter-indicators-remove-all-btn'], merge: true);
 
         return $action;
-    }
-
-    /**
-     * The manager arrives through a setter of this trait's own name: `Table`
-     * flattens `CanReorderRecords`' `setIconManager()` into the same class, and a
-     * second setter under that name is a trait collision rather than a second
-     * injection. A table built outside the container — a unit fixture — falls
-     * back to a bare manager, which resolves no alias and answers the fallback
-     * glyph rather than failing to build the action.
-     */
-    private function resolveFiltersIcon(string $alias, string $fallback): string|BackedEnum|Markup
-    {
-        return ($this->filtersIconManager ??= new IconManager())->resolve($alias) ?? $fallback;
     }
 
     public function isFilterable(): bool

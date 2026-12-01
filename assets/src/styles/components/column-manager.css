@@ -43,7 +43,7 @@
 
 .sy-ta-col-manager-dropdown {
     & > .sy-dropdown-panel {
-        width: var(--sy-dropdown-width, 20rem);
+        width: var(--_sy-dropdown-width, 20rem);
     }
 
     & .sy-ta-col-manager {

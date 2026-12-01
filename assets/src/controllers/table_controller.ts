@@ -1,8 +1,11 @@
 import { Controller } from "@hotwired/stimulus";
+import {
+  orderBeforeDrag,
+  ReorderAnnouncer,
+  readMoveControl,
+  resolveLiveHost,
+} from "@sylament/support";
 import type { Component } from "@symfony/ux-live-component";
-
-import { resolveLiveHost } from "../utils/live_host.js";
-import { orderBeforeDrag, ReorderAnnouncer, readMoveControl } from "../utils/reorder_announcer.js";
 
 const SELECTED_MODEL = "selectedTableRecords";
 const DESELECTED_MODEL = "deselectedTableRecords";
@@ -60,10 +63,12 @@ export default class extends Controller<HTMLElement> {
     canTrack: { type: Boolean, default: false },
     pageOnly: { type: Boolean, default: false },
     allSelectableCount: Number,
-    deferred: { type: Boolean, default: false },
+    lazyLoaded: { type: Boolean, default: false },
     pollInterval: Number,
     groupsCollapsedByDefault: { type: Boolean, default: false },
     countMessages: Object,
+    pluralLocale: String,
+    locale: String,
     movedMessage: String,
   };
 
@@ -88,11 +93,13 @@ export default class extends Controller<HTMLElement> {
   declare readonly pageOnlyValue: boolean;
   declare readonly hasAllSelectableCountValue: boolean;
   declare readonly allSelectableCountValue: number;
-  declare readonly deferredValue: boolean;
+  declare readonly lazyLoadedValue: boolean;
   declare readonly hasPollIntervalValue: boolean;
   declare readonly pollIntervalValue: number;
   declare readonly groupsCollapsedByDefaultValue: boolean;
   declare readonly countMessagesValue: Record<string, string>;
+  declare readonly pluralLocaleValue: string;
+  declare readonly localeValue: string;
   declare readonly movedMessageValue: string;
 
   #component: Component | null = null;
@@ -128,6 +135,7 @@ export default class extends Controller<HTMLElement> {
       descriptions: () => this.reorderDescriptionTargets,
       status: () => (this.hasReorderStatusTarget ? this.reorderStatusTarget : null),
       movedMessage: () => this.movedMessageValue,
+      locale: () => this.localeValue,
     });
 
     const onRender = (): void => this.#repaint();
@@ -137,7 +145,7 @@ export default class extends Controller<HTMLElement> {
     this.#watchShiftClicks();
     this.#repaint();
     this.#startPolling();
-    this.#closeDeferredWindow();
+    this.#closeLazyLoadedWindow();
   }
 
   disconnect(): void {
@@ -406,7 +414,7 @@ export default class extends Controller<HTMLElement> {
 
   /**
    * The re-render loop `poll()` asked for, in milliseconds. It is independent of
-   * the deferred window — a table polls through one, as vendor's does. Idempotent, because both
+   * the lazy-loaded window — a table polls through one, as vendor's does. Idempotent, because both
    * `connect()` and the value callback reach it; the host must be resolved, so a callback firing
    * before `connect()` (Stimulus starts the value observer first) leaves connect to start it.
    */
@@ -432,14 +440,14 @@ export default class extends Controller<HTMLElement> {
   }
 
   /**
-   * The deferred table's second request, which is what puts records in the
+   * The lazy-loaded table's second request, which is what puts records in the
    * shell the first render carried. The store's own flag is the once-guard, so a
    * reconnect after the load fires nothing.
    */
-  #closeDeferredWindow(): void {
+  #closeLazyLoadedWindow(): void {
     const component = this.#component;
 
-    if (component === null || !this.deferredValue || component.getData(LOADED_MODEL) === true) {
+    if (component === null || !this.lazyLoadedValue || component.getData(LOADED_MODEL) === true) {
       return;
     }
 
@@ -538,11 +546,7 @@ export default class extends Controller<HTMLElement> {
   }
 
   #countLabel(count: number): string {
-    const messages = this.countMessagesValue;
-    const category = new Intl.PluralRules(document.documentElement.lang || undefined).select(count);
-    const template = messages[category] ?? messages.other ?? "";
-
-    return template.replaceAll(COUNT_TOKEN, new Intl.NumberFormat().format(count));
+    return countLabel(this.countMessagesValue, this.pluralLocaleValue, this.localeValue, count);
   }
 
   #repaint(): void {
@@ -680,4 +684,22 @@ function safeParse(value: string | null): unknown {
   } catch {
     return null;
   }
+}
+
+/**
+ * The count text for the category `Intl.PluralRules` gives the count in the locale the texts were rendered under, its
+ * token replaced by the count in the page's locale, grouped as the server's ICU groups it, which ignores CLDR's minimum
+ * grouping digits (Polish `1 000`).
+ */
+function countLabel(
+  messages: Record<string, string>,
+  pluralLocale: string,
+  locale: string,
+  count: number,
+): string {
+  const category = new Intl.PluralRules(pluralLocale).select(count);
+  const template = messages[category] ?? messages.other ?? "";
+  const shown = new Intl.NumberFormat(locale, { useGrouping: "always" }).format(count);
+
+  return template.replaceAll(COUNT_TOKEN, () => shown);
 }

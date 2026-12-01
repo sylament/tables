@@ -14,6 +14,7 @@ use NumberFormatter;
 use Stringable;
 use Sylament\Support\Contracts\HasLabel;
 use Sylament\Support\Enums\ArgumentValue;
+use Sylament\Support\Twig\Template;
 use Sylament\Tables\Columns\Summarizers\Summarizer;
 use Symfony\Component\HtmlSanitizer\HtmlSanitizerInterface;
 use Symfony\Contracts\Service\Attribute\Required;
@@ -34,9 +35,9 @@ trait CanFormatState
 
     protected string|TranslatableInterface|Closure|null $placeholder = null;
 
-    protected string|Markup|TranslatableInterface|Closure|null $prefix = null;
+    protected string|Markup|Template|TranslatableInterface|Closure|null $prefix = null;
 
-    protected string|Markup|TranslatableInterface|Closure|null $suffix = null;
+    protected string|Markup|Template|TranslatableInterface|Closure|null $suffix = null;
 
     protected bool|Closure $isHtml = false;
 
@@ -52,6 +53,9 @@ trait CanFormatState
      */
     protected array|Closure|null $commonMarkExtensions = null;
 
+    /**
+     * @internal the service `setHtmlSanitizer()` injects
+     */
     protected ?HtmlSanitizerInterface $htmlSanitizer = null;
 
     #[Required]
@@ -204,14 +208,14 @@ trait CanFormatState
         return $this->evaluate($this->commonMarkExtensions) ?? [];
     }
 
-    public function prefix(string|Markup|TranslatableInterface|Closure|null $prefix): static
+    public function prefix(string|Markup|Template|TranslatableInterface|Closure|null $prefix): static
     {
         $this->prefix = $prefix;
 
         return $this;
     }
 
-    public function suffix(string|Markup|TranslatableInterface|Closure|null $suffix): static
+    public function suffix(string|Markup|Template|TranslatableInterface|Closure|null $suffix): static
     {
         $this->suffix = $suffix;
 
@@ -230,12 +234,12 @@ trait CanFormatState
 
     public function getPrefix(): string|Markup|null
     {
-        return $this->translateText($this->evaluate($this->prefix));
+        return $this->translateText($this->renderTemplate($this->evaluate($this->prefix)));
     }
 
     public function getSuffix(): string|Markup|null
     {
-        return $this->translateText($this->evaluate($this->suffix));
+        return $this->translateText($this->renderTemplate($this->evaluate($this->suffix)));
     }
 
     public function isHtml(): bool

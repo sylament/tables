@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sylament\Tables\Filters\Concerns;
 
 use Closure;
+use Sylament\Support\Twig\Template;
 use Sylament\Tables\Filters\Indicator;
 use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\Contracts\Translation\TranslatableInterface;
@@ -20,9 +21,9 @@ trait HasIndicators
      */
     protected array|Indicator|string|Markup|TranslatableInterface|Closure|null $indicateUsing = null;
 
-    protected Indicator|string|Markup|TranslatableInterface|Closure|null $indicator = null;
+    protected Indicator|string|Markup|Template|TranslatableInterface|Closure|null $indicator = null;
 
-    public function indicator(Indicator|string|Markup|TranslatableInterface|Closure|null $indicator): static
+    public function indicator(Indicator|string|Markup|Template|TranslatableInterface|Closure|null $indicator): static
     {
         $this->indicator = $indicator;
 
@@ -71,6 +72,8 @@ trait HasIndicators
     /**
      * The chip a filter answers by default, `<indicator>: <state>` as one message so a locale words the
      * pair itself; an indicator that is already a chip is kept, and a `Markup` one reads as its text.
+     *
+     * @internal
      */
     protected function makeStateIndicator(Indicator|string|Markup $indicator, string $state): Indicator
     {
@@ -88,7 +91,7 @@ trait HasIndicators
     {
         $state = $this->getState();
 
-        $indicator = $this->evaluate($this->indicator, ['data' => $state, 'state' => $state]) ?? $this->getLabel();
+        $indicator = $this->renderTemplate($this->evaluate($this->indicator, ['data' => $state, 'state' => $state])) ?? $this->getLabel();
 
         return $indicator instanceof TranslatableInterface ? (string) $this->translateText($indicator) : $indicator;
     }

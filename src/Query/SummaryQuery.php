@@ -8,6 +8,9 @@ use Doctrine\ORM\AbstractQuery;
 use Doctrine\ORM\QueryBuilder;
 use LogicException;
 
+/**
+ * @internal
+ */
 final class SummaryQuery
 {
     /**

@@ -1,7 +1,6 @@
 import { Controller } from "@hotwired/stimulus";
+import { resolveLiveHost } from "@sylament/support";
 import type { Component } from "@symfony/ux-live-component";
-
-import { resolveLiveHost } from "../utils/live_host.js";
 
 const UPDATE_ACTION = "updateTableColumnState";
 const LOADING_CLASS = "sy-loading";

@@ -48,6 +48,8 @@ trait InteractsWithTableQuery
     /**
      * Whatever the scope closure returned — the builder it narrowed, or nothing
      * where it narrowed the one it was handed in place.
+     *
+     * @internal
      */
     protected function evaluateQueryModification(QueryBuilder $query, string $attribute): mixed
     {

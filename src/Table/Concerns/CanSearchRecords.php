@@ -243,6 +243,8 @@ trait CanSearchRecords
      * Whatever an extra searchable column's closure returned — an expression to
      * add to the search group, or the builder it constrained itself, which joins
      * nothing.
+     *
+     * @internal
      */
     protected function evaluateExtraSearchConstraint(Closure $column, QueryBuilder $query, string $search): mixed
     {

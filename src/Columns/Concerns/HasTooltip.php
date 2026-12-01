@@ -5,18 +5,19 @@ declare(strict_types=1);
 namespace Sylament\Tables\Columns\Concerns;
 
 use Closure;
+use Sylament\Support\Twig\Template;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Twig\Markup;
 
 trait HasTooltip
 {
-    protected string|Markup|TranslatableInterface|Closure|null $tooltip = null;
+    protected string|Markup|Template|TranslatableInterface|Closure|null $tooltip = null;
 
-    protected string|Markup|TranslatableInterface|Closure|null $headerTooltip = null;
+    protected string|Markup|Template|TranslatableInterface|Closure|null $headerTooltip = null;
 
-    protected string|Markup|TranslatableInterface|Closure|null $emptyTooltip = null;
+    protected string|Markup|Template|TranslatableInterface|Closure|null $emptyTooltip = null;
 
-    public function tooltip(string|Markup|TranslatableInterface|Closure|null $tooltip): static
+    public function tooltip(string|Markup|Template|TranslatableInterface|Closure|null $tooltip): static
     {
         $this->tooltip = $tooltip;
 
@@ -25,10 +26,10 @@ trait HasTooltip
 
     public function getTooltip(mixed $state = null): string|Markup|null
     {
-        return $this->translateText($this->evaluate($this->tooltip, ['state' => $state]));
+        return $this->translateText($this->renderTemplate($this->evaluate($this->tooltip, ['state' => $state])));
     }
 
-    public function headerTooltip(string|Markup|TranslatableInterface|Closure|null $tooltip): static
+    public function headerTooltip(string|Markup|Template|TranslatableInterface|Closure|null $tooltip): static
     {
         $this->headerTooltip = $tooltip;
 
@@ -37,10 +38,10 @@ trait HasTooltip
 
     public function getHeaderTooltip(): string|Markup|null
     {
-        return $this->translateText($this->evaluate($this->headerTooltip));
+        return $this->translateText($this->renderTemplate($this->evaluate($this->headerTooltip)));
     }
 
-    public function emptyTooltip(string|Markup|TranslatableInterface|Closure|null $tooltip): static
+    public function emptyTooltip(string|Markup|Template|TranslatableInterface|Closure|null $tooltip): static
     {
         $this->emptyTooltip = $tooltip;
 
@@ -49,7 +50,7 @@ trait HasTooltip
 
     public function getEmptyTooltip(): string|Markup|null
     {
-        return $this->translateText($this->evaluate($this->emptyTooltip));
+        return $this->translateText($this->renderTemplate($this->evaluate($this->emptyTooltip)));
     }
 
     public function hasTooltip(): bool

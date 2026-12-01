@@ -137,6 +137,17 @@ class Column extends ViewComponent
     }
 
     /**
+     * @return array<array-key, mixed>
+     */
+    public function getExtraTemplateData(): array
+    {
+        return [
+            ...parent::getExtraTemplateData(),
+            'record' => $this->getRecord(),
+        ];
+    }
+
+    /**
      * Each dotted segment camel-kebabbed on its own, the dots kept — so
      * `author.name` and `authorName` stay distinct class names.
      */

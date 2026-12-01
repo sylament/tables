@@ -161,6 +161,8 @@ class SelectFilter extends BaseFilter
     }
 
     /**
+     * @internal
+     *
      * @throws LogicException when the attribute is a dotted path whose head the
      *                        builder declares no alias for, which a filter has
      *                        no join of its own to reach
@@ -180,6 +182,8 @@ class SelectFilter extends BaseFilter
     /**
      * Binds a value under a name unique on this builder and returns that name,
      * so nothing a filter compares against is ever interpolated into the DQL.
+     *
+     * @internal
      */
     protected function bindQueryParameter(QueryBuilder $query, mixed $value): string
     {
@@ -191,6 +195,8 @@ class SelectFilter extends BaseFilter
     }
 
     /**
+     * @internal
+     *
      * @return list<string>
      */
     protected function getStateLabels(mixed $values): array
@@ -227,6 +233,8 @@ class SelectFilter extends BaseFilter
     }
 
     /**
+     * @internal
+     *
      * @param list<string> $labels
      */
     protected function joinStateLabels(array $labels): string

@@ -5,10 +5,15 @@ declare(strict_types=1);
 namespace Sylament\Tables\Table\Concerns;
 
 use Closure;
+use LogicException;
 use Sylament\Actions\Action;
 use Sylament\Actions\ActionGroup;
 use Sylament\Actions\BulkActionGroup;
 use Sylament\Tables\Enums\RecordCheckboxPosition;
+use Sylament\Tables\Translation\PluralSamples;
+use Symfony\Component\Translation\MessageCatalogueInterface;
+use Symfony\Component\Translation\TranslatorBagInterface;
+use Symfony\Contracts\Service\Attribute\Required;
 
 trait HasBulkActions
 {
@@ -23,6 +28,8 @@ trait HasBulkActions
     protected bool|Closure $canTrackDeselectedRecords = true;
 
     protected bool|Closure $selectsGroupsOnly = false;
+
+    private PluralSamples $tablePluralSamples;
 
     /**
      * @param array<Action|ActionGroup> $actions
@@ -158,6 +165,75 @@ trait HasBulkActions
     public function getAllSelectableRecordsCount(): ?int
     {
         return $this->getLiveComponent()->getAllSelectableTableRecordsCount();
+    }
+
+    /**
+     * @internal
+     */
+    #[Required]
+    public function setTablePluralSamples(PluralSamples $pluralSamples): void
+    {
+        $this->tablePluralSamples = $pluralSamples;
+    }
+
+    /**
+     * The number the selection banner's count text is rendered with for each plural category of the locale whose catalogue holds that text.
+     *
+     * @internal
+     *
+     * @return array<string, int|float>
+     *
+     * @throws LogicException when the table was built with new, so the container never called setTablePluralSamples()
+     */
+    public function getSelectedRecordsCountSamples(): array
+    {
+        if (!isset($this->tablePluralSamples)) {
+            throw new LogicException(sprintf('The [%s] was built without the container, so setTablePluralSamples() never ran and it cannot render its selection count: build it through make() after the kernel has booted.', static::class));
+        }
+
+        return $this->tablePluralSamples->forLocale($this->getSelectedRecordsCountCatalogueLocale());
+    }
+
+    /**
+     * The locale, as a BCP 47 tag, whose plural rules pick the banner's count text in the browser: the one its texts were rendered under.
+     *
+     * @internal
+     */
+    public function getSelectedRecordsCountPluralLocale(): string
+    {
+        return str_replace('_', '-', $this->getSelectedRecordsCountCatalogueLocale());
+    }
+
+    /**
+     * The translator's locale, as a BCP 47 tag, which the table controller formats the banner's count and the reorder announcements' numbers in, as Filament's banner formats in the application's locale rather than the table's default number locale.
+     *
+     * @internal
+     */
+    public function getNumberFormatLocale(): string
+    {
+        return str_replace('_', '-', $this->getTranslator()->getLocale());
+    }
+
+    /**
+     * The locale of the first catalogue in the translator's fallback chain that defines the count text, which is the locale the translator formats it under.
+     *
+     * @throws LogicException when the translator exposes no catalogues
+     */
+    private function getSelectedRecordsCountCatalogueLocale(): string
+    {
+        $translator = $this->getTranslator();
+
+        if (!$translator instanceof TranslatorBagInterface) {
+            throw new LogicException(sprintf('The [%s] renders its selection count with a translator that exposes no catalogues ([%s] is no %s), so it cannot tell which locale formats the count text.', static::class, $translator::class, TranslatorBagInterface::class));
+        }
+
+        $catalogue = $translator->getCatalogue();
+
+        while (!$catalogue->defines('table.selection_indicator.selected_count', 'sylament-tables') && ($fallback = $catalogue->getFallbackCatalogue()) instanceof MessageCatalogueInterface) {
+            $catalogue = $fallback;
+        }
+
+        return $catalogue->getLocale();
     }
 
     /**

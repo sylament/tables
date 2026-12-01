@@ -1,0 +1,12 @@
+<?php
+
+declare(strict_types=1);
+
+namespace {{ namespace }};
+
+use Sylament\Tables\Columns\Column;
+
+class {{ class }} extends Column
+{
+    protected string $template = '{{ template }}';
+}

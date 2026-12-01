@@ -33,13 +33,11 @@ class Values extends Summarizer
      * value rather than at the whole list, the shape every other summarizer's
      * closure sees and the only one a scalar-typed closure survives.
      *
-     * @return array<array-key, mixed>
+     * @internal
      */
-    public function getExtraTemplateData(): array
+    protected function getTemplateState(): mixed
     {
-        return [
-            'state' => $this->getState(),
-        ];
+        return $this->getState();
     }
 
     public function bulleted(bool|Closure $condition = true): static

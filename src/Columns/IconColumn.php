@@ -9,14 +9,14 @@ use Closure;
 use Doctrine\ORM\EntityManagerInterface;
 use Stringable;
 use Sylament\Support\Components\Concerns\CanWrap;
+use Sylament\Support\Components\Concerns\HasIconManager;
 use Sylament\Support\Contracts\HasLabel;
 use Sylament\Support\Enums\IconSize;
-use Sylament\Support\Icons\IconManager;
+use Sylament\Support\Twig\Template;
 use Sylament\Tables\Columns\Concerns\HasColor;
 use Sylament\Tables\Columns\Concerns\HasIcon;
 use Sylament\Tables\Twig\TablesIconAlias;
 use Symfony\Component\Translation\TranslatableMessage;
-use Symfony\Contracts\Service\Attribute\Required;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Traversable;
 use Twig\Markup;
@@ -34,8 +34,9 @@ class IconColumn extends Column
     use HasIcon {
         getIcon as getBaseIcon;
     }
+    use HasIconManager;
 
-    protected string|Closure|null $template = '@SylamentTables/partials/IconColumn/index.html.twig';
+    protected string $template = '@SylamentTables/partials/IconColumn/index.html.twig';
 
     protected bool|Closure|null $isBoolean = null;
 
@@ -44,28 +45,20 @@ class IconColumn extends Column
      */
     protected string|array|Closure|null $falseColor = null;
 
-    protected string|BackedEnum|Markup|Closure|false|null $falseIcon = null;
+    protected string|BackedEnum|Markup|Template|Closure|false|null $falseIcon = null;
 
     /**
      * @var string|array<int|string, string|int>|Closure|null
      */
     protected string|array|Closure|null $trueColor = null;
 
-    protected string|BackedEnum|Markup|Closure|false|null $trueIcon = null;
+    protected string|BackedEnum|Markup|Template|Closure|false|null $trueIcon = null;
 
     protected bool|Closure $isListWithLineBreaks = false;
 
     protected IconSize|string|Closure|null $size = null;
 
-    private ?IconManager $iconManager = null;
-
     private ?bool $cachedIsBooleanFromMetadata = null;
-
-    #[Required]
-    public function setIconManager(IconManager $iconManager): void
-    {
-        $this->iconManager = $iconManager;
-    }
 
     public function boolean(bool|Closure $condition = true): static
     {
@@ -84,7 +77,7 @@ class IconColumn extends Column
     /**
      * @param string|array<int|string, string|int>|Closure|null $color
      */
-    public function false(string|BackedEnum|Markup|Closure|false|null $icon = null, string|array|Closure|null $color = null): static
+    public function false(string|BackedEnum|Markup|Template|Closure|false|null $icon = null, string|array|Closure|null $color = null): static
     {
         $this->falseIcon($icon);
         $this->falseColor($color);
@@ -103,7 +96,7 @@ class IconColumn extends Column
         return $this;
     }
 
-    public function falseIcon(string|BackedEnum|Markup|Closure|false|null $icon): static
+    public function falseIcon(string|BackedEnum|Markup|Template|Closure|false|null $icon): static
     {
         $this->boolean();
         $this->falseIcon = $icon;
@@ -114,7 +107,7 @@ class IconColumn extends Column
     /**
      * @param string|array<int|string, string|int>|Closure|null $color
      */
-    public function true(string|BackedEnum|Markup|Closure|false|null $icon = null, string|array|Closure|null $color = null): static
+    public function true(string|BackedEnum|Markup|Template|Closure|false|null $icon = null, string|array|Closure|null $color = null): static
     {
         $this->trueIcon($icon);
         $this->trueColor($color);
@@ -133,7 +126,7 @@ class IconColumn extends Column
         return $this;
     }
 
-    public function trueIcon(string|BackedEnum|Markup|Closure|false|null $icon): static
+    public function trueIcon(string|BackedEnum|Markup|Template|Closure|false|null $icon): static
     {
         $this->boolean();
         $this->trueIcon = $icon;
@@ -204,7 +197,7 @@ class IconColumn extends Column
 
     public function getFalseIcon(): string|BackedEnum|Markup|null
     {
-        $icon = $this->evaluate($this->falseIcon);
+        $icon = $this->renderTemplate($this->evaluate($this->falseIcon));
 
         if ($icon === false) {
             return null;
@@ -223,7 +216,7 @@ class IconColumn extends Column
 
     public function getTrueIcon(): string|BackedEnum|Markup|null
     {
-        $icon = $this->evaluate($this->trueIcon);
+        $icon = $this->renderTemplate($this->evaluate($this->trueIcon));
 
         if ($icon === false) {
             return null;
@@ -282,14 +275,6 @@ class IconColumn extends Column
             },
             $this->getWrappedState(),
         );
-    }
-
-    /**
-     * The icon a user's alias override names, or the shipped default.
-     */
-    private function resolveIcon(string $alias, string $fallback): string|BackedEnum|Markup
-    {
-        return ($this->iconManager ??= new IconManager())->resolve($alias) ?? $fallback;
     }
 
     private function isBooleanField(): bool

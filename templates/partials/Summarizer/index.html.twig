@@ -1,11 +1,15 @@
 {% set label = component.getLabel %}
 
-<div {{ attrs({class: 'sy sy-ta-text-summary'}, component.getExtraAttributes) }}>
-    {%- if label is filled -%}
-        <span {{ attrs({
-            class: classes('sy-ta-text-summary-label', {'sy-sr-only': component.isLabelHidden}),
-        }) }}>{{ label }}</span>
+<div {{ sy_attrs({class: 'sy sy-ta-text-summary'}, component.getExtraAttributes) }}>
+    {%- if label is sy_filled -%}
+        {%- block summarizer_label -%}
+            <span {{ sy_attrs({
+                class: sy_classes('sy-ta-text-summary-label', {'sy-sr-only': component.isLabelHidden}),
+            }) }}>{{ label }}</span>
+        {%- endblock summarizer_label -%}
     {%- endif -%}
 
-    <span>{{ state }}</span>
+    {%- block summarizer_state -%}
+        <span>{{ state }}</span>
+    {%- endblock summarizer_state -%}
 </div>

@@ -8,6 +8,9 @@ use Doctrine\ORM\Query\Expr\Join;
 use Doctrine\ORM\Query\Expr\Select;
 use Doctrine\ORM\QueryBuilder;
 
+/**
+ * @internal
+ */
 final class RelationJoiner
 {
     /**

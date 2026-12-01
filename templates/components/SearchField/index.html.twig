@@ -13,20 +13,22 @@
 
 {% set dataModel = onBlur ? 'on(change)|' ~ model : 'debounce(' ~ debounceMs ~ ')|' ~ model %}
 
-<label {{ attributes.defaults({class: classes('sy sy-ta-search-field')}) }}>
+<label {{ attributes.defaults({class: sy_classes('sy sy-ta-search-field')}) }}>
     <twig:SylamentSupport:Icon
         icon="heroicons:magnifying-glass-20-solid"
         :alias="constant('Sylament\\Tables\\Twig\\TablesIconAlias::SEARCH_FIELD')"
     />
-    <input {{ attrs({
-        id: id,
-        type: 'search',
-        class: 'sy-ta-search-input',
-        autocomplete: 'off',
-        maxlength: 1000,
-        placeholder: placeholder,
-        'aria-label': label,
-        value: value,
-        'data-model': dataModel,
-    }) }}>
+    {% block search_field_input %}
+        <input {{ sy_attrs({
+            id: id,
+            type: 'search',
+            class: 'sy-ta-search-input',
+            autocomplete: 'off',
+            maxlength: 1000,
+            placeholder: placeholder,
+            'aria-label': label,
+            value: value,
+            'data-model': dataModel,
+        }) }}>
+    {% endblock search_field_input %}
 </label>

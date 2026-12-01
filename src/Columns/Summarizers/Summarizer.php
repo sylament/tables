@@ -179,14 +179,27 @@ class Summarizer extends ViewComponent
     public function getExtraTemplateData(): array
     {
         return [
-            'state' => $this->formatState($this->getState()),
+            ...parent::getExtraTemplateData(),
+            'state' => $this->getTemplateState(),
         ];
+    }
+
+    /**
+     * The state the template prints, formatted whole.
+     *
+     * @internal
+     */
+    protected function getTemplateState(): mixed
+    {
+        return $this->formatState($this->getState());
     }
 
     /**
      * A numeric value at the summarizer boundary: DQL types every aggregate but
      * `COUNT` as a string and converts none of them, so PostgreSQL hands back
      * `"82.5000000000000000"` where SQLite hands back `82.5`.
+     *
+     * @internal
      */
     protected static function toNumber(mixed $value): int|float|null
     {

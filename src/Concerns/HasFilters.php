@@ -205,9 +205,9 @@ trait HasFilters
         $seededFilters = null;
 
         if ($this->tableFilters !== []) {
-            $seededFilters = self::normalizeTableFilterValuesFromQueryString($this->tableFilters);
+            $this->normalizeTableFilterValuesFromQueryString($this->tableFilters);
 
-            $this->tableFilters = $seededFilters;
+            $seededFilters = $this->tableFilters;
         }
 
         $this->getTableFiltersForm()->fill($seededFilters);
@@ -228,28 +228,24 @@ trait HasFilters
      *
      * @template TKey of array-key
      *
-     * @param array<TKey, mixed> $state
+     * @param array<TKey, mixed> $data
      *
-     * @return array<TKey, mixed>
+     * @param-out array<TKey, mixed> $data
      */
-    private static function normalizeTableFilterValuesFromQueryString(array $state): array
+    protected function normalizeTableFilterValuesFromQueryString(array &$data): void
     {
-        foreach ($state as $key => $value) {
+        foreach ($data as &$value) {
             if (is_array($value)) {
-                $state[$key] = self::normalizeTableFilterValuesFromQueryString($value);
-
-                continue;
+                $this->normalizeTableFilterValuesFromQueryString($value);
+            } else {
+                $value = match ($value) {
+                    'null' => null,
+                    'false' => false,
+                    'true' => true,
+                    default => $value,
+                };
             }
-
-            $state[$key] = match ($value) {
-                'null' => null,
-                'false' => false,
-                'true' => true,
-                default => $value,
-            };
         }
-
-        return $state;
     }
 
     /**

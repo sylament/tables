@@ -10,7 +10,7 @@ use Symfony\UX\LiveComponent\Attribute\LiveProp;
 trait CanBeLazyLoaded
 {
     /**
-     * Whether the deferred window has closed. A transient render mode rather
+     * Whether the lazy-loaded window has closed. A transient render mode rather
      * than browsing state, so it carries no URL mapping and no session half; it
      * mutates only through {@see loadTable()}.
      */
@@ -24,8 +24,8 @@ trait CanBeLazyLoaded
     }
 
     /**
-     * Re-gated by the definition on every read, so a table that has since
-     * stopped deferring loads at once whatever the flag says.
+     * Re-gated by the definition on every read, so a table that is no longer
+     * lazy loaded loads at once whatever the flag says.
      */
     public function isTableLoaded(): bool
     {

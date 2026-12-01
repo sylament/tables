@@ -45,8 +45,8 @@
     {% endif %}
 {% endfor %}
 
-<tr {{ attrs({
-    class: classes('sy-ta-row sy-ta-summary-row', {'sy-striped': striped}),
+<tr {{ sy_attrs({
+    class: sy_classes('sy-ta-row sy-ta-summary-row', {'sy-striped': striped}),
     id: id,
 }) }}>
     {% if placeholderColumns and actionsBeforeCells %}<td class="sy-ta-cell"></td>{% endif %}
@@ -54,7 +54,9 @@
     {% if placeholderColumns and actionsBeforeColumns %}<td class="sy-ta-cell"></td>{% endif %}
 
     {% if hasOwnHeadingCell %}
-        <th scope="row" class="sy-ta-cell sy-ta-summary-row-heading-cell sy-align-start">{{ heading }}</th>
+        {% block summary_row_heading %}
+            <th scope="row" class="sy-ta-cell sy-ta-summary-row-heading-cell sy-align-start">{{ heading }}</th>
+        {% endblock summary_row_heading %}
     {% endif %}
 
     {% for column in columns %}
@@ -67,24 +69,26 @@
             and (placeholderColumns or columnSummarizers is not empty) %}
             {# The leading cell labels the whole row, so it is a row header; the value
                cells stay `<td>` and take their row association from it. #}
-            <{{ isHeadingCell ? 'th' : 'td' }} {{ attrs({
-                scope: isHeadingCell ? 'row' : null,
-                colspan: isHeadingCell and headingColumnSpan > 1 ? headingColumnSpan : null,
-                class: classes('sy-ta-cell', isHeadingCell ? 'sy-align-start' : (column.getAlignmentClass ?? 'sy-align-start'), {
-                    'sy-ta-summary-row-heading-cell': isHeadingCell,
-                }, [
-                    columnHiddenFrom ? columnHiddenFrom ~ ':sy-ta-hidden' : null,
-                    columnVisibleFrom ? columnVisibleFrom ~ ':sy-ta-visible' : null,
-                ]),
-            }) }}>
-                {%- if isHeadingCell -%}
-                    {{ heading }}
-                {%- elseif columnSummarizers is not empty -%}
-                    {%- for summarizer in columnSummarizers -%}
-                        {{- renderComponent(summarizer.query(query).selectedState(selectedState)) -}}
-                    {%- endfor -%}
-                {%- endif -%}
-            </{{ isHeadingCell ? 'th' : 'td' }}>
+            {% block summary_row_cell %}
+                <{{ isHeadingCell ? 'th' : 'td' }} {{ sy_attrs({
+                    scope: isHeadingCell ? 'row' : null,
+                    colspan: isHeadingCell and headingColumnSpan > 1 ? headingColumnSpan : null,
+                    class: sy_classes('sy-ta-cell', isHeadingCell ? 'sy-align-start' : (column.getAlignmentClass ?? 'sy-align-start'), {
+                        'sy-ta-summary-row-heading-cell': isHeadingCell,
+                    }, [
+                        columnHiddenFrom ? columnHiddenFrom ~ ':sy-ta-hidden' : null,
+                        columnVisibleFrom ? columnVisibleFrom ~ ':sy-ta-visible' : null,
+                    ]),
+                }) }}>
+                    {%- if isHeadingCell -%}
+                        {{ heading }}
+                    {%- elseif columnSummarizers is not empty -%}
+                        {%- for summarizer in columnSummarizers -%}
+                            {{- sy_render_component(summarizer.query(query).selectedState(selectedState)) -}}
+                        {%- endfor -%}
+                    {%- endif -%}
+                </{{ isHeadingCell ? 'th' : 'td' }}>
+            {% endblock summary_row_cell %}
         {% endif %}
     {% endfor %}
 

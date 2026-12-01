@@ -1,17 +1,21 @@
 {% set label = component.getLabel %}
 
-<div {{ attrs({class: 'sy sy-ta-values-summary'}, component.getExtraAttributes) }}>
-    {%- if label is filled -%}
-        <span {{ attrs({
-            class: classes('sy-ta-values-summary-label', {'sy-sr-only': component.isLabelHidden}),
-        }) }}>{{ label }}</span>
+<div {{ sy_attrs({class: 'sy sy-ta-values-summary'}, component.getExtraAttributes) }}>
+    {%- if label is sy_filled -%}
+        {%- block summarizer_label -%}
+            <span {{ sy_attrs({
+                class: sy_classes('sy-ta-values-summary-label', {'sy-sr-only': component.isLabelHidden}),
+            }) }}>{{ label }}</span>
+        {%- endblock summarizer_label -%}
     {%- endif -%}
 
     {%- if state is not empty -%}
-        <ul {{ attrs({class: component.isBulleted ? 'sy-bulleted' : null}) }}>
-            {%- for value in state -%}
-                <li>{{ component.formatState(value) }}</li>
-            {%- endfor -%}
-        </ul>
+        {%- block summarizer_state -%}
+            <ul {{ sy_attrs({class: component.isBulleted ? 'sy-bulleted' : null}) }}>
+                {%- for value in state -%}
+                    <li>{{ component.formatState(value) }}</li>
+                {%- endfor -%}
+            </ul>
+        {%- endblock summarizer_state -%}
     {%- endif -%}
 </div>

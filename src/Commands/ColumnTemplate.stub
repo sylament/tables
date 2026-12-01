@@ -1,0 +1,12 @@
+{% set state = component.getState %}
+
+<div {{ sy_attrs(component.getExtraAttributes) }}>
+    {# A backed enum prints its value, a pure enum its name and a date its date and time; any other state prints as it is. #}
+    {% if state.cases is defined %}
+        {{ state.value ?? state.name }}
+    {% elseif state.getTimestamp is defined %}
+        {{ state|date }}
+    {% else %}
+        {{ state }}
+    {% endif %}
+</div>

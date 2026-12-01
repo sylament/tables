@@ -4,15 +4,11 @@ declare(strict_types=1);
 
 namespace Sylament\Tables\Table\Concerns;
 
-use BackedEnum;
 use Closure;
 use Sylament\Actions\Action;
 use Sylament\Support\Components\Concerns\HasReorderAnimationDuration;
-use Sylament\Support\Icons\IconManager;
 use Sylament\Tables\Twig\TablesIconAlias;
 use Symfony\Component\Translation\TranslatableMessage;
-use Symfony\Contracts\Service\Attribute\Required;
-use Twig\Markup;
 
 use function Sylament\Support\filled;
 
@@ -33,14 +29,6 @@ trait CanReorderRecords
     protected ?Closure $beforeReorderingCallback = null;
 
     protected ?Closure $afterReorderingCallback = null;
-
-    private ?IconManager $iconManager = null;
-
-    #[Required]
-    public function setIconManager(IconManager $iconManager): void
-    {
-        $this->iconManager = $iconManager;
-    }
 
     /**
      * The column is what switches reordering on, so `$isReorderable`'s `true`
@@ -122,8 +110,8 @@ trait CanReorderRecords
             ->label($isReordering ? new TranslatableMessage('table.actions.disable_reordering.label', domain: 'sylament-tables') : new TranslatableMessage('table.actions.enable_reordering.label', domain: 'sylament-tables'))
             ->iconButton()
             ->icon($isReordering
-                ? $this->resolveReorderIcon(TablesIconAlias::ACTIONS_DISABLE_REORDERING, 'heroicons:check')
-                : $this->resolveReorderIcon(TablesIconAlias::ACTIONS_ENABLE_REORDERING, 'heroicons:arrows-up-down'))
+                ? $this->resolveIcon(TablesIconAlias::ACTIONS_DISABLE_REORDERING, 'heroicons:check')
+                : $this->resolveIcon(TablesIconAlias::ACTIONS_ENABLE_REORDERING, 'heroicons:arrows-up-down'))
             ->color('gray')
             ->action('toggleTableReordering')
             ->table($this);
@@ -148,10 +136,5 @@ trait CanReorderRecords
     public function callAfterReordering(array $order): mixed
     {
         return $this->evaluate($this->afterReorderingCallback, ['order' => $order]);
-    }
-
-    private function resolveReorderIcon(string $alias, string $fallback): string|BackedEnum|Markup
-    {
-        return ($this->iconManager ??= new IconManager())->resolve($alias) ?? $fallback;
     }
 }

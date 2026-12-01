@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sylament\Tables\Columns\Summarizers\Concerns;
 
 use Closure;
+use Sylament\Support\Twig\Template;
 use Symfony\Contracts\Translation\TranslatableInterface;
 use Twig\Markup;
 
@@ -12,7 +13,7 @@ trait HasLabel
 {
     protected bool|Closure $isLabelHidden = false;
 
-    protected string|Markup|TranslatableInterface|Closure|null $label = null;
+    protected string|Markup|Template|TranslatableInterface|Closure|null $label = null;
 
     protected bool $shouldTranslateLabel = false;
 
@@ -23,7 +24,7 @@ trait HasLabel
         return $this;
     }
 
-    public function label(string|Markup|TranslatableInterface|Closure|null $label): static
+    public function label(string|Markup|Template|TranslatableInterface|Closure|null $label): static
     {
         $this->label = $label;
 
@@ -57,7 +58,7 @@ trait HasLabel
 
         $label = is_string($label) && $this->shouldTranslateLabel
             ? $this->getTranslator()->trans($label)
-            : $this->translateText($label);
+            : $this->translateText($this->renderTemplate($label));
 
         return mb_trim((string) $label) === '' ? null : $label;
     }

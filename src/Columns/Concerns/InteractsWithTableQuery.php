@@ -112,6 +112,8 @@ trait InteractsWithTableQuery
     /**
      * Whatever the search closure returned — an expression to add to the search
      * group, or the builder it constrained itself, which joins nothing.
+     *
+     * @internal
      */
     protected function evaluateSearchQuery(QueryBuilder $query, string $search): mixed
     {

@@ -7,6 +7,9 @@ namespace Sylament\Tables\Query;
 use Doctrine\ORM\Query\Expr\Join;
 use Doctrine\ORM\QueryBuilder;
 
+/**
+ * @internal
+ */
 final class JoinCardinality
 {
     /**

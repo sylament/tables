@@ -48,6 +48,9 @@ trait HasTable
     #[LiveProp]
     public ?string $tableHostId = null;
 
+    /**
+     * @internal
+     */
     protected ?Table $cachedTable = null;
 
     /**
@@ -278,6 +281,8 @@ trait HasTable
     }
 
     /**
+     * @internal
+     *
      * @return array<array-key, object|array<string, mixed>>|Paginator keyed by record key
      */
     protected function resolveTableRecords(): array|Paginator
@@ -409,6 +414,8 @@ trait HasTable
      * that must then stay unevaluated. A no-op under `groupsOnly()` too while a
      * grouping is in force, where the cells these values fill never render — a
      * divergence, since Filament fires its own aggregate selects there regardless.
+     *
+     * @internal
      *
      * @param list<string> $keys
      */

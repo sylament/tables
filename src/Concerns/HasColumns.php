@@ -28,6 +28,9 @@ trait HasColumns
      */
     private array $tableColumnStateErrors = [];
 
+    /**
+     * @internal the service `setTableColumnStateLogger()` injects
+     */
     protected ?LoggerInterface $tableColumnStateLogger = null;
 
     #[Required]
@@ -151,6 +154,9 @@ trait HasColumns
         return $this->tableColumnStateErrors[$column][$recordKey] ?? null;
     }
 
+    /**
+     * @internal
+     */
     protected function getTableColumnStateLogger(): LoggerInterface
     {
         return $this->tableColumnStateLogger ?? new NullLogger();

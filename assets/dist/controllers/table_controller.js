@@ -1,6 +1,10 @@
 import { Controller } from "@hotwired/stimulus";
-import { resolveLiveHost } from "../utils/live_host.js";
-import { orderBeforeDrag, ReorderAnnouncer, readMoveControl } from "../utils/reorder_announcer.js";
+import {
+  orderBeforeDrag,
+  ReorderAnnouncer,
+  readMoveControl,
+  resolveLiveHost
+} from "@sylament/support";
 const SELECTED_MODEL = "selectedTableRecords";
 const DESELECTED_MODEL = "deselectedTableRecords";
 const TRACKING_MODEL = "isTrackingDeselectedTableRecords";
@@ -40,10 +44,12 @@ class table_controller_default extends Controller {
     canTrack: { type: Boolean, default: false },
     pageOnly: { type: Boolean, default: false },
     allSelectableCount: Number,
-    deferred: { type: Boolean, default: false },
+    lazyLoaded: { type: Boolean, default: false },
     pollInterval: Number,
     groupsCollapsedByDefault: { type: Boolean, default: false },
     countMessages: Object,
+    pluralLocale: String,
+    locale: String,
     movedMessage: String
   };
   #component = null;
@@ -70,7 +76,8 @@ class table_controller_default extends Controller {
     this.#announcer = new ReorderAnnouncer(component, {
       descriptions: () => this.reorderDescriptionTargets,
       status: () => this.hasReorderStatusTarget ? this.reorderStatusTarget : null,
-      movedMessage: () => this.movedMessageValue
+      movedMessage: () => this.movedMessageValue,
+      locale: () => this.localeValue
     });
     const onRender = () => this.#repaint();
     component.on("render:finished", onRender);
@@ -78,7 +85,7 @@ class table_controller_default extends Controller {
     this.#watchShiftClicks();
     this.#repaint();
     this.#startPolling();
-    this.#closeDeferredWindow();
+    this.#closeLazyLoadedWindow();
   }
   disconnect() {
     this.#generation++;
@@ -270,7 +277,7 @@ class table_controller_default extends Controller {
   }
   /**
    * The re-render loop `poll()` asked for, in milliseconds. It is independent of
-   * the deferred window — a table polls through one, as vendor's does. Idempotent, because both
+   * the lazy-loaded window — a table polls through one, as vendor's does. Idempotent, because both
    * `connect()` and the value callback reach it; the host must be resolved, so a callback firing
    * before `connect()` (Stimulus starts the value observer first) leaves connect to start it.
    */
@@ -291,13 +298,13 @@ class table_controller_default extends Controller {
     this.#pollTimer = null;
   }
   /**
-   * The deferred table's second request, which is what puts records in the
+   * The lazy-loaded table's second request, which is what puts records in the
    * shell the first render carried. The store's own flag is the once-guard, so a
    * reconnect after the load fires nothing.
    */
-  #closeDeferredWindow() {
+  #closeLazyLoadedWindow() {
     const component = this.#component;
-    if (component === null || !this.deferredValue || component.getData(LOADED_MODEL) === true) {
+    if (component === null || !this.lazyLoadedValue || component.getData(LOADED_MODEL) === true) {
       return;
     }
     void component.action(LOAD_ACTION);
@@ -376,10 +383,7 @@ class table_controller_default extends Controller {
     return this.allSelectableCountValue !== this.#selectedCount(state);
   }
   #countLabel(count) {
-    const messages = this.countMessagesValue;
-    const category = new Intl.PluralRules(document.documentElement.lang || void 0).select(count);
-    const template = messages[category] ?? messages.other ?? "";
-    return template.replaceAll(COUNT_TOKEN, new Intl.NumberFormat().format(count));
+    return countLabel(this.countMessagesValue, this.pluralLocaleValue, this.localeValue, count);
   }
   #repaint() {
     if (this.#component === null) {
@@ -477,6 +481,12 @@ function safeParse(value) {
   } catch {
     return null;
   }
+}
+function countLabel(messages, pluralLocale, locale, count) {
+  const category = new Intl.PluralRules(pluralLocale).select(count);
+  const template = messages[category] ?? messages.other ?? "";
+  const shown = new Intl.NumberFormat(locale, { useGrouping: "always" }).format(count);
+  return template.replaceAll(COUNT_TOKEN, () => shown);
 }
 export {
   table_controller_default as default

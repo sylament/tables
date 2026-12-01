@@ -28,10 +28,15 @@ trait HasRecords
     protected string|Closure|null $recordTitleAttribute = null;
 
     /**
+     * @internal
+     *
      * @var class-string|null
      */
     protected ?string $cachedRecordClass = null;
 
+    /**
+     * @internal
+     */
     protected bool $hasCachedRecordClass = false;
 
     public function records(?Closure $dataSource): static

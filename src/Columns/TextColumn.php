@@ -39,7 +39,7 @@ class TextColumn extends Column
     use HasLineClamp;
     use HasWeight;
 
-    protected string|Closure|null $template = '@SylamentTables/partials/TextColumn/index.html.twig';
+    protected string $template = '@SylamentTables/partials/TextColumn/index.html.twig';
 
     protected bool|Closure $isBadge = false;
 

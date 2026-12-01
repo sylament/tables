@@ -20,12 +20,24 @@ trait HasQuery
 
     protected Relationship|Closure|null $getRelationshipUsing = null;
 
+    /**
+     * @internal
+     */
     protected ?QueryBuilder $cachedBaseQuery = null;
 
+    /**
+     * @internal state of `getBaseQuery()`
+     */
     protected bool $baseQueryIsRelationship = false;
 
+    /**
+     * @internal
+     */
     protected ?Relationship $cachedRelationship = null;
 
+    /**
+     * @internal
+     */
     protected bool $hasCachedRelationship = false;
 
     public function query(QueryBuilder|Closure|null $query): static
@@ -127,6 +139,9 @@ trait HasQuery
         return $this->baseQueryIsRelationship;
     }
 
+    /**
+     * @internal
+     */
     protected function getBaseQuery(): ?QueryBuilder
     {
         if ($this->cachedBaseQuery instanceof QueryBuilder) {

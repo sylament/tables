@@ -72,7 +72,7 @@ trait CanSearchRecords
      */
     public function hydrateTableColumnSearches(mixed $value): array
     {
-        $bag = is_array($value) ? self::castTableColumnSearches($value) : [];
+        $bag = is_array($value) ? $this->castTableColumnSearches($value) : [];
 
         $this->hydratedTableColumnSearches ??= $bag;
 
@@ -95,7 +95,7 @@ trait CanSearchRecords
     #[PostMount(priority: 3)]
     public function mountTableColumnSearches(): void
     {
-        $this->tableColumnSearches = $this->seedTableColumnSearches(self::castTableColumnSearches($this->tableColumnSearches));
+        $this->tableColumnSearches = $this->seedTableColumnSearches($this->castTableColumnSearches($this->tableColumnSearches));
     }
 
     /**
@@ -105,9 +105,9 @@ trait CanSearchRecords
     #[PostHydrate(priority: -5)]
     public function afterTableColumnSearchesHydrated(): void
     {
-        $this->tableColumnSearches = $this->seedTableColumnSearches(self::castTableColumnSearches($this->tableColumnSearches));
+        $this->tableColumnSearches = $this->seedTableColumnSearches($this->castTableColumnSearches($this->tableColumnSearches));
 
-        if ($this->tableColumnSearches === $this->seedTableColumnSearches(self::castTableColumnSearches($this->hydratedTableColumnSearches ?? []))) {
+        if ($this->tableColumnSearches === $this->seedTableColumnSearches($this->castTableColumnSearches($this->hydratedTableColumnSearches ?? []))) {
             return;
         }
 
@@ -161,7 +161,7 @@ trait CanSearchRecords
             return;
         }
 
-        $this->tableColumnSearches = self::writeTableColumnSearch($this->tableColumnSearches, $column, '');
+        $this->tableColumnSearches = $this->writeTableColumnSearch($this->tableColumnSearches, $column, '');
 
         $this->handleTableColumnSearchUpdates();
     }
@@ -334,6 +334,9 @@ trait CanSearchRecords
         return $query;
     }
 
+    /**
+     * @internal
+     */
     protected function handleTableColumnSearchUpdates(): void
     {
         if ($this->getTable()->shouldDeselectAllRecordsWhenFiltered()) {
@@ -346,6 +349,8 @@ trait CanSearchRecords
     }
 
     /**
+     * @internal
+     *
      * @param array<string, mixed> $searches
      *
      * @return array<string, mixed>
@@ -366,7 +371,7 @@ trait CanSearchRecords
                 $term = is_string($flat) ? $flat : '';
             }
 
-            $searches = self::writeTableColumnSearch($searches, $name, $term ?? '');
+            $searches = $this->writeTableColumnSearch($searches, $name, $term ?? '');
         }
 
         return $searches;
@@ -391,7 +396,7 @@ trait CanSearchRecords
      *
      * @return array<string, mixed>
      */
-    private static function castTableColumnSearches(array $searches): array
+    protected function castTableColumnSearches(array $searches): array
     {
         $cast = [];
 
@@ -401,7 +406,7 @@ trait CanSearchRecords
             }
 
             $cast[$key] = match (true) {
-                is_array($value) => self::castTableColumnSearches($value),
+                is_array($value) => $this->castTableColumnSearches($value),
                 is_scalar($value), $value instanceof Stringable => (string) $value,
                 default => '',
             };
@@ -464,7 +469,7 @@ trait CanSearchRecords
      *
      * @return array<string, mixed>
      */
-    private static function writeTableColumnSearch(array $searches, string $column, string $value): array
+    private function writeTableColumnSearch(array $searches, string $column, string $value): array
     {
         $segments = explode('.', $column);
         $head = array_shift($segments);
@@ -476,7 +481,7 @@ trait CanSearchRecords
         }
 
         $child = $searches[$head] ?? null;
-        $searches[$head] = self::writeTableColumnSearch(self::castTableColumnSearches(is_array($child) ? $child : []), implode('.', $segments), $value);
+        $searches[$head] = $this->writeTableColumnSearch($this->castTableColumnSearches(is_array($child) ? $child : []), implode('.', $segments), $value);
 
         return $searches;
     }

@@ -12,6 +12,9 @@ use LogicException;
 use Sylament\Schemas\Identity\IdentifierConstraint;
 use Sylament\Schemas\Query\SortDirections;
 
+/**
+ * @internal
+ */
 final class FetchJoinPageQuery
 {
     private const string KEY_ALIAS = 'sy_page_key';

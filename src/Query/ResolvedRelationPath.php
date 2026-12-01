@@ -9,6 +9,8 @@ namespace Sylament\Tables\Query;
  * cross ({@see $hops}, empty for a path that never leaves the root) and the
  * field remainder to read at the end, itself still dotted when it names an
  * embeddable field.
+ *
+ * @internal
  */
 final readonly class ResolvedRelationPath
 {

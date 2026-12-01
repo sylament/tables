@@ -14,6 +14,8 @@ use Closure;
  * ({@see $scope}, null when the declaration carried none), and whether the
  * scalar result is a boolean rather than a number ({@see $castToBool}, true
  * only for an existence check, which is a count read as a flag).
+ *
+ * @internal
  */
 final readonly class AggregateDeclaration
 {
