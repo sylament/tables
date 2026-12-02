@@ -37,7 +37,7 @@ trait HasOptions
 
         foreach ($this->evaluate($this->options) ?? [] as $value => $label) {
             $options[$value] = is_array($label)
-                ? array_map(fn (string|TranslatableInterface $groupLabel): string => (string) $this->translateText($groupLabel), $label)
+                ? array_map(fn(string|TranslatableInterface $groupLabel): string => (string) $this->translateText($groupLabel), $label)
                 : (string) $this->translateText($label);
         }
 

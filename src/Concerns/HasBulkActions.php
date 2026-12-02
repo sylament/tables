@@ -262,23 +262,23 @@ trait HasBulkActions
             if (count(IdentifierConstraint::chunk($entityManager, $recordClass, $deselected)) <= 1) {
                 return [$this->createSelectionQuery(
                     $appliesEagerLoading,
-                    static fn (QueryBuilder $query, string $rootAlias): ?string => IdentifierConstraint::notIn($query, $rootAlias, $recordClass, $deselected, 'sylament_selected_record_keys'),
+                    static fn(QueryBuilder $query, string $rootAlias): ?string => IdentifierConstraint::notIn($query, $rootAlias, $recordClass, $deselected, 'sylament_selected_record_keys'),
                 )];
             }
 
             $excluded = array_flip($deselected);
             $keys = array_values(array_filter(
                 $this->pluckTableRecordKeys($this->createSelectionQuery(false, null)),
-                static fn (string $key): bool => !isset($excluded[$key]),
+                static fn(string $key): bool => !isset($excluded[$key]),
             ));
         } else {
             $keys = $this->normalizedSelectedTableRecordKeys($this->selectedTableRecordKeys);
         }
 
         return array_map(
-            fn (array $batch): QueryBuilder => $this->createSelectionQuery(
+            fn(array $batch): QueryBuilder => $this->createSelectionQuery(
                 $appliesEagerLoading,
-                static fn (QueryBuilder $query, string $rootAlias): string => IdentifierConstraint::in($query, $rootAlias, $recordClass, $batch, 'sylament_selected_record_keys'),
+                static fn(QueryBuilder $query, string $rootAlias): string => IdentifierConstraint::in($query, $rootAlias, $recordClass, $batch, 'sylament_selected_record_keys'),
             ),
             IdentifierConstraint::batch($entityManager, $recordClass, $keys),
         );
@@ -301,7 +301,7 @@ trait HasBulkActions
                 return $this->pluckTableRecordKeys($this->getFilteredTableQueryOrFail());
             }
 
-            return array_map(static fn (int|string $key): string => (string) $key, array_keys($table->getRecords()));
+            return array_map(static fn(int|string $key): string => (string) $key, array_keys($table->getRecords()));
         }
 
         $records = $table->selectsCurrentPageOnly()
@@ -339,7 +339,7 @@ trait HasBulkActions
 
             return count(array_filter(
                 $records,
-                static fn (object|array $record): bool => $table->isRecordSelectable($record),
+                static fn(object|array $record): bool => $table->isRecordSelectable($record),
             ));
         }
 
@@ -441,8 +441,8 @@ trait HasBulkActions
     private function normalizedSelectedTableRecordKeys(array $keys): array
     {
         return array_values(array_map(
-            static fn (mixed $key): string => (string) $key,
-            array_filter($keys, static fn (mixed $key): bool => is_scalar($key) && !is_bool($key)),
+            static fn(mixed $key): string => (string) $key,
+            array_filter($keys, static fn(mixed $key): bool => is_scalar($key) && !is_bool($key)),
         ));
     }
 
@@ -509,7 +509,7 @@ trait HasBulkActions
 
         return array_values(array_filter(
             $records,
-            static fn (object|array $record): bool => $table->isRecordSelectable($record),
+            static fn(object|array $record): bool => $table->isRecordSelectable($record),
         ));
     }
 

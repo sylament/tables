@@ -58,8 +58,8 @@ trait CanReorderRecords
         }
 
         $order = array_values(array_map(
-            static fn (mixed $key): string => (string) $key,
-            array_filter($order, static fn (mixed $key): bool => is_scalar($key) && !is_bool($key)),
+            static fn(mixed $key): string => (string) $key,
+            array_filter($order, static fn(mixed $key): bool => is_scalar($key) && !is_bool($key)),
         ));
 
         $column = (string) $table->getReorderColumn();
@@ -107,7 +107,7 @@ trait CanReorderRecords
         }
 
         $order = array_map(
-            fn (object|array $record): string => $this->getTableRecordKey($record),
+            fn(object|array $record): string => $this->getTableRecordKey($record),
             array_values($this->getTable()->getRecords()),
         );
 

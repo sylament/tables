@@ -113,7 +113,7 @@ class Table extends ViewComponent
     {
         parent::setUp();
 
-        $this->emptyStateDescription(fn (Table $table): ?TranslatableMessage => $table->hasAction('create')
+        $this->emptyStateDescription(fn(Table $table): ?TranslatableMessage => $table->hasAction('create')
             ? new TranslatableMessage('table.empty.description', ['model' => $table->getRecordLabel()], 'sylament-tables')
             : null);
     }

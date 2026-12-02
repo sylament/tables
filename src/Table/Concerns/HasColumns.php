@@ -65,7 +65,7 @@ trait HasColumns
     {
         return $this->cachedVisibleColumns ??= array_filter(
             $this->getColumns(),
-            static fn (Column $column): bool => $column->isVisible() && !$column->isToggledHidden(),
+            static fn(Column $column): bool => $column->isVisible() && !$column->isToggledHidden(),
         );
     }
 

@@ -20,8 +20,7 @@ class IconComponent implements HasColor, HasDefaultGrayColor
 {
     public function __construct(
         private readonly ColorManager $colors,
-    ) {
-    }
+    ) {}
 
     /**
      * @param array<int, string> $color

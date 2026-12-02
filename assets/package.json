@@ -37,14 +37,14 @@
     }
   },
   "peerDependencies": {
-    "@hotwired/stimulus": "^3.0.0",
-    "@symfony/ux-live-component": "^3.2.0"
+    "@hotwired/stimulus": "catalog:",
+    "@symfony/ux-live-component": "catalog:"
   },
   "devDependencies": {
-    "@hotwired/stimulus": "^3.0.0",
+    "@hotwired/stimulus": "catalog:",
     "@sylament/support": "workspace:*",
-    "@symfony/ux-live-component": "^3.2.0",
-    "esbuild": "^0.28.0",
-    "typescript": "^6.0.3"
+    "@symfony/ux-live-component": "catalog:",
+    "esbuild": "catalog:",
+    "typescript": "catalog:"
   }
 }

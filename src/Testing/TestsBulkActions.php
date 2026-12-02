@@ -20,7 +20,7 @@ trait TestsBulkActions
         $host = $this->getTestedTableHost();
 
         $this->set('selectedTableRecords', array_map(
-            static fn (mixed $record): mixed => is_object($record) ? $host->getTableRecordKey($record) : $record,
+            static fn(mixed $record): mixed => is_object($record) ? $host->getTableRecordKey($record) : $record,
             $records,
         ));
 

@@ -45,7 +45,7 @@ trait TestsFilters
         } elseif ($filter instanceof SelectFilter) {
             if ($filter->isMultiple()) {
                 $data = ['values' => array_map(
-                    fn (mixed $value): mixed => $this->getTestedTableFilterValue($host, $value),
+                    fn(mixed $value): mixed => $this->getTestedTableFilterValue($host, $value),
                     wrap($data ?? []),
                 )];
             } else {

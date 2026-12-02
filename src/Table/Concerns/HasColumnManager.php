@@ -104,7 +104,7 @@ trait HasColumnManager
 
     public function hasToggleableColumns(): bool
     {
-        return array_any($this->getColumns(), static fn (Column $column): bool => $column->isToggleable());
+        return array_any($this->getColumns(), static fn(Column $column): bool => $column->isToggleable());
     }
 
     public function columnManagerLayout(ColumnManagerLayout|Closure|null $layout): static

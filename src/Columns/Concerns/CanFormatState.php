@@ -126,7 +126,7 @@ trait CanFormatState
     {
         $this->isDateTime = true;
 
-        $format ??= static fn (TextColumn $column): string => $column->getTable()->getDefaultDateTimeDisplayFormat();
+        $format ??= static fn(TextColumn $column): string => $column->getTable()->getDefaultDateTimeDisplayFormat();
 
         $this->date($format, $timezone);
 
@@ -137,7 +137,7 @@ trait CanFormatState
     {
         $this->isTime = true;
 
-        $format ??= static fn (TextColumn $column): string => $column->getTable()->getDefaultTimeDisplayFormat();
+        $format ??= static fn(TextColumn $column): string => $column->getTable()->getDefaultTimeDisplayFormat();
 
         $this->date($format, $timezone);
 
@@ -181,7 +181,7 @@ trait CanFormatState
 
     public function dateTimeTooltip(string|Closure|null $format = null, string|Closure|null $timezone = null): static
     {
-        $format ??= static fn (TextColumn $column): string => $column->getTable()->getDefaultDateTimeDisplayFormat();
+        $format ??= static fn(TextColumn $column): string => $column->getTable()->getDefaultDateTimeDisplayFormat();
 
         $this->dateTooltip($format, $timezone);
 
@@ -190,7 +190,7 @@ trait CanFormatState
 
     public function timeTooltip(string|Closure|null $format = null, string|Closure|null $timezone = null): static
     {
-        $format ??= static fn (TextColumn $column): string => $column->getTable()->getDefaultTimeDisplayFormat();
+        $format ??= static fn(TextColumn $column): string => $column->getTable()->getDefaultTimeDisplayFormat();
 
         $this->dateTooltip($format, $timezone);
 
@@ -257,7 +257,7 @@ trait CanFormatState
         return $this;
     }
 
-    public function numeric(int|Closure|null $decimalPlaces = null, string|Closure|null|ArgumentValue $decimalSeparator = ArgumentValue::Default, string|Closure|null|ArgumentValue $thousandsSeparator = ArgumentValue::Default, int|Closure|null $maxDecimalPlaces = null, string|BackedEnum|Closure|null $locale = null): static
+    public function numeric(int|Closure|null $decimalPlaces = null, string|Closure|ArgumentValue|null $decimalSeparator = ArgumentValue::Default, string|Closure|ArgumentValue|null $thousandsSeparator = ArgumentValue::Default, int|Closure|null $maxDecimalPlaces = null, string|BackedEnum|Closure|null $locale = null): static
     {
         $this->isNumeric = true;
 

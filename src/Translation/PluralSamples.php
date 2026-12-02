@@ -47,7 +47,7 @@ class PluralSamples
         $formatter = new MessageFormatter($locale, self::CATEGORIES);
         $members = [];
 
-        foreach ([...range(0, 200), ...array_map(static fn (int $exponent): int => 10 ** $exponent, range(3, 9))] as $number) {
+        foreach ([...range(0, 200), ...array_map(static fn(int $exponent): int => 10 ** $exponent, range(3, 9))] as $number) {
             $category = $formatter->format(['n' => $number]);
 
             if ($category === false) {
@@ -62,7 +62,7 @@ class PluralSamples
         foreach (self::ORDER as $category) {
             if (isset($members[$category])) {
                 $floor = $category === 'one' ? 1 : 2;
-                $samples[$category] = array_find($members[$category], static fn (int $number): bool => $number >= $floor) ?? $members[$category][0];
+                $samples[$category] = array_find($members[$category], static fn(int $number): bool => $number >= $floor) ?? $members[$category][0];
             }
         }
 

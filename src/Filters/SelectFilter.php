@@ -33,9 +33,9 @@ class SelectFilter extends BaseFilter
     {
         parent::setUp();
 
-        $this->resetState(fn (): array => $this->isMultiple() ? ['values' => []] : ['value' => null]);
+        $this->resetState(fn(): array => $this->isMultiple() ? ['values' => []] : ['value' => null]);
 
-        $this->placeholder(fn (): TranslatableMessage => $this->isMultiple()
+        $this->placeholder(fn(): TranslatableMessage => $this->isMultiple()
             ? new TranslatableMessage('table.filters.multi_select.placeholder', domain: 'sylament-tables')
             : new TranslatableMessage('table.filters.select.placeholder', domain: 'sylament-tables'));
 
@@ -102,7 +102,7 @@ class SelectFilter extends BaseFilter
             ->multiple($this->isMultiple())
             ->placeholder($this->getPlaceholder())
             ->selectablePlaceholder($this->canSelectPlaceholder())
-            ->options(fn (): array => $this->getOptions());
+            ->options(fn(): array => $this->getOptions());
 
         $defaultState = $this->getDefaultState();
 

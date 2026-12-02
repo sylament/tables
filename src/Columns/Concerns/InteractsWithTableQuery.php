@@ -104,7 +104,7 @@ trait InteractsWithTableQuery
             function: $declaration->function,
             relationshipPath: $declaration->relationshipPath,
             column: $declaration->column,
-            scope: fn (QueryBuilder $query, string $alias): mixed => $this->evaluate($scope, ['alias' => $alias, 'query' => $query]),
+            scope: fn(QueryBuilder $query, string $alias): mixed => $this->evaluate($scope, ['alias' => $alias, 'query' => $query]),
             castToBool: $declaration->castToBool,
         );
     }

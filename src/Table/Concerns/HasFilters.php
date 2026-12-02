@@ -98,7 +98,7 @@ trait HasFilters
             return $this->filters;
         }
 
-        return array_filter($this->filters, static fn (BaseFilter $filter): bool => $filter->isVisible());
+        return array_filter($this->filters, static fn(BaseFilter $filter): bool => $filter->isVisible());
     }
 
     public function getFilter(string $name, bool $withHidden = false): ?BaseFilter
@@ -405,7 +405,7 @@ trait HasFilters
     {
         return array_reduce(
             $this->getFilters(),
-            static fn (int $carry, BaseFilter $filter): int => $carry + $filter->getActiveCount(),
+            static fn(int $carry, BaseFilter $filter): int => $carry + $filter->getActiveCount(),
             0,
         );
     }

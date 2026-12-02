@@ -194,7 +194,7 @@ trait CanAggregateRelatedRecords
             $this->getRelationshipToMin(),
             $this->getColumnToSum(),
             $this->getRelationshipToSum(),
-        ], static fn (mixed $declared): bool => $declared !== null);
+        ], static fn(mixed $declared): bool => $declared !== null);
     }
 
     /**
@@ -231,7 +231,7 @@ trait CanAggregateRelatedRecords
             return $claims[0]['declaration'];
         }
 
-        $named = array_values(array_filter($claims, static fn (array $claim): bool => $claim['isNamed']));
+        $named = array_values(array_filter($claims, static fn(array $claim): bool => $claim['isNamed']));
 
         if (count($named) === 1 && $named[0]['bindsToAnyName']) {
             return $named[0]['declaration'];

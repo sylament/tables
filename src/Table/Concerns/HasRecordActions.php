@@ -75,7 +75,7 @@ trait HasRecordActions
             : 'bottom-end';
 
         return array_map(
-            static fn (Action|ActionGroup $action): Action|ActionGroup => $action instanceof ActionGroup
+            static fn(Action|ActionGroup $action): Action|ActionGroup => $action instanceof ActionGroup
                 ? $action->defaultDropdownPlacement($defaultGroupDropdownPlacement)
                 : $action,
             $this->recordActions,

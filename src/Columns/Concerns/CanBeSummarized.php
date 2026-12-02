@@ -60,7 +60,7 @@ trait CanBeSummarized
 
         return array_filter(
             $this->summarizers,
-            static fn (Summarizer $summarizer): bool => $summarizer->query($query)->isVisible(),
+            static fn(Summarizer $summarizer): bool => $summarizer->query($query)->isVisible(),
         );
     }
 

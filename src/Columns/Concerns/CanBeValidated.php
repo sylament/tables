@@ -88,7 +88,7 @@ trait CanBeValidated
 
         foreach ($this->validationMessages as $constraintClass => $options) {
             $evaluated = array_filter(array_map(
-                fn (string|TranslatableInterface|Closure $message): string => (string) $this->translateText($this->evaluate($message)),
+                fn(string|TranslatableInterface|Closure $message): string => (string) $this->translateText($this->evaluate($message)),
                 is_array($options) ? $options : ['message' => $options],
             ));
 
@@ -273,7 +273,7 @@ trait CanBeValidated
      */
     private static function hasTypeConstraint(array $constraints): bool
     {
-        return array_any($constraints, static fn (Constraint $constraint): bool => $constraint instanceof Type);
+        return array_any($constraints, static fn(Constraint $constraint): bool => $constraint instanceof Type);
     }
 
     /**
@@ -281,7 +281,7 @@ trait CanBeValidated
      */
     private static function hasPresenceConstraint(array $constraints): bool
     {
-        return array_any($constraints, static fn (Constraint $constraint): bool => $constraint instanceof ImplicitConstraint
+        return array_any($constraints, static fn(Constraint $constraint): bool => $constraint instanceof ImplicitConstraint
             || $constraint instanceof NotBlank
             || $constraint instanceof NotNull);
     }

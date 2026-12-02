@@ -103,12 +103,12 @@ trait HasActions
     {
         $this->flatActions = array_filter(
             $this->flatActions,
-            static fn (Action $existingAction): bool => !in_array($existingAction, $actions, true),
+            static fn(Action $existingAction): bool => !in_array($existingAction, $actions, true),
         );
 
         $this->flatBulkActions = array_filter(
             $this->flatBulkActions,
-            static fn (Action $existingAction): bool => !in_array($existingAction, $actions, true),
+            static fn(Action $existingAction): bool => !in_array($existingAction, $actions, true),
         );
     }
 }

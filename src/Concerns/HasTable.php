@@ -292,14 +292,14 @@ trait HasTable
 
         if ($dataSource instanceof Closure) {
             return $this->keyDataSourceRecords($table->evaluate($dataSource, [
-                'columnSearches' => fn (): array => $this->getTableColumnSearches(),
-                'filters' => fn (): array => $this->tableFilters,
-                'page' => fn (): int => $this->getTablePage(),
-                'recordsPerPage' => fn (): int|string|null => $this->getTableRecordsPerPage(),
-                'search' => fn (): ?string => $this->getTableSearch(),
-                'sort' => fn (): array => [$this->getTableSortColumn(), $this->getTableSortDirection()],
-                'sortColumn' => fn (): ?string => $this->getTableSortColumn(),
-                'sortDirection' => fn (): ?string => $this->getTableSortDirection(),
+                'columnSearches' => fn(): array => $this->getTableColumnSearches(),
+                'filters' => fn(): array => $this->tableFilters,
+                'page' => fn(): int => $this->getTablePage(),
+                'recordsPerPage' => fn(): int|string|null => $this->getTableRecordsPerPage(),
+                'search' => fn(): ?string => $this->getTableSearch(),
+                'sort' => fn(): array => [$this->getTableSortColumn(), $this->getTableSortDirection()],
+                'sortColumn' => fn(): ?string => $this->getTableSortColumn(),
+                'sortDirection' => fn(): ?string => $this->getTableSortDirection(),
             ]));
         }
 
@@ -387,7 +387,7 @@ trait HasTable
             $keyedRecords[$key] = $record;
         }
 
-        $this->fillTableAggregateValues(array_map(static fn (int|string $key): string => (string) $key, array_keys($keyedRecords)));
+        $this->fillTableAggregateValues(array_map(static fn(int|string $key): string => (string) $key, array_keys($keyedRecords)));
 
         return $keyedRecords;
     }
@@ -402,7 +402,7 @@ trait HasTable
      */
     private static function isFieldKeyedRecord(array $record): bool
     {
-        return array_all(array_keys($record), static fn (int|string $field): bool => is_string($field));
+        return array_all(array_keys($record), static fn(int|string $field): bool => is_string($field));
     }
 
     /**
@@ -447,7 +447,7 @@ trait HasTable
                 function: $declaration->function,
                 relationshipPath: $declaration->relationshipPath,
                 column: $declaration->column,
-                scope: $scope instanceof Closure ? fn (QueryBuilder $query, string $alias): mixed => $column->evaluate($scope, ['alias' => $alias, 'query' => $query]) : null,
+                scope: $scope instanceof Closure ? fn(QueryBuilder $query, string $alias): mixed => $column->evaluate($scope, ['alias' => $alias, 'query' => $query]) : null,
                 castToBool: $declaration->castToBool,
             ), $keys);
 

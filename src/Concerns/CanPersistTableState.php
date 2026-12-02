@@ -201,7 +201,7 @@ trait CanPersistTableState
      */
     private static function isPersistedTableFilterBag(mixed $value): bool
     {
-        return is_array($value) && array_all(array_keys($value), static fn (int|string $key): bool => is_string($key));
+        return is_array($value) && array_all(array_keys($value), static fn(int|string $key): bool => is_string($key));
     }
 
     /**

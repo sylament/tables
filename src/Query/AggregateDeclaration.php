@@ -25,6 +25,5 @@ final readonly class AggregateDeclaration
         public ?string $column,
         public ?Closure $scope,
         public bool $castToBool,
-    ) {
-    }
+    ) {}
 }

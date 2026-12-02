@@ -130,7 +130,7 @@ trait TestsRecords
         $prefix = "{$host->getTableHostId()}.table.records.";
         $keys = [];
 
-        foreach ($this->render()->crawler()->filter('[id]')->each(fn (Crawler $element): string => (string) $element->attr('id')) as $id) {
+        foreach ($this->render()->crawler()->filter('[id]')->each(fn(Crawler $element): string => (string) $element->attr('id')) as $id) {
             if (str_starts_with($id, $prefix)) {
                 $keys[] = mb_substr($id, mb_strlen($prefix));
             }

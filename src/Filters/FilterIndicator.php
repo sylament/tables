@@ -13,6 +13,5 @@ final readonly class FilterIndicator
         public Indicator $indicator,
         public string $removeAction,
         public array $removeArguments,
-    ) {
-    }
+    ) {}
 }

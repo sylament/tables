@@ -85,7 +85,7 @@ trait HasFilters
             return false;
         }
 
-        return array_all(array_keys($state), static fn (int|string $field): bool => is_string($field));
+        return array_all(array_keys($state), static fn(int|string $field): bool => is_string($field));
     }
 
     public function parseTableFilterName(string $name): string

@@ -318,7 +318,7 @@ trait HasColumnManager
         $stored = $this->flattenTableColumnStateItems($state);
         $declared = array_values(array_filter(
             $this->flattenTableColumnStateItems($this->getDefaultTableColumnState()),
-            static fn (string $key): bool => in_array($key, $stored, true),
+            static fn(string $key): bool => in_array($key, $stored, true),
         ));
 
         return $stored !== $declared;
@@ -331,7 +331,7 @@ trait HasColumnManager
      */
     protected function flattenTableColumnStateItems(array $items): array
     {
-        return array_map(static fn (array $item): string => $item['type'] . ':' . $item['name'], $items);
+        return array_map(static fn(array $item): string => $item['type'] . ':' . $item['name'], $items);
     }
 
     /**
@@ -397,7 +397,7 @@ trait HasColumnManager
     {
         $existing = $this->flattenTableColumnStateItems($state);
 
-        return array_values(array_filter($default, static fn (array $item): bool => !in_array($item['type'] . ':' . $item['name'], $existing, true)));
+        return array_values(array_filter($default, static fn(array $item): bool => !in_array($item['type'] . ':' . $item['name'], $existing, true)));
     }
 
     /**

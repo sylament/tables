@@ -20,8 +20,7 @@ final readonly class ResolvedRelationPath
     public function __construct(
         public array $hops,
         public string $fieldPath,
-    ) {
-    }
+    ) {}
 
     public function isRelationPath(): bool
     {
@@ -30,6 +29,6 @@ final readonly class ResolvedRelationPath
 
     public function hasToManyHop(): bool
     {
-        return array_any($this->hops, static fn (Hop $hop): bool => $hop->isToMany);
+        return array_any($this->hops, static fn(Hop $hop): bool => $hop->isToMany);
     }
 }

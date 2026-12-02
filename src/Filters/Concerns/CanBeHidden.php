@@ -27,7 +27,7 @@ trait CanBeHidden
      */
     public function hiddenOn(string|array $hosts): static
     {
-        return $this->hidden(static fn (InteractsWithTable $liveComponent): bool => array_any(wrap($hosts), fn (string $host): bool => $liveComponent instanceof $host));
+        return $this->hidden(static fn(InteractsWithTable $liveComponent): bool => array_any(wrap($hosts), fn(string $host): bool => $liveComponent instanceof $host));
     }
 
     public function visible(bool|Closure $condition = true): static
@@ -42,7 +42,7 @@ trait CanBeHidden
      */
     public function visibleOn(string|array $hosts): static
     {
-        return $this->visible(static fn (InteractsWithTable $liveComponent): bool => array_any(wrap($hosts), fn (string $host): bool => $liveComponent instanceof $host));
+        return $this->visible(static fn(InteractsWithTable $liveComponent): bool => array_any(wrap($hosts), fn(string $host): bool => $liveComponent instanceof $host));
     }
 
     public function isHidden(): bool

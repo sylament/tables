@@ -208,7 +208,7 @@ class TextColumn extends Column
 
         if (count($values) > 1 && ! $isListWithLineBreaks && ! $this->isBadge()) {
             $joined = implode(', ', array_map(
-                fn (mixed $value): string => (string) $this->formatStateForItem($value),
+                fn(mixed $value): string => (string) $this->formatStateForItem($value),
                 $values,
             ));
 
@@ -216,7 +216,7 @@ class TextColumn extends Column
         }
 
         return array_map(
-            fn (mixed $value): array => ['state' => $value, 'content' => $this->formatStateForItem($value)],
+            fn(mixed $value): array => ['state' => $value, 'content' => $this->formatStateForItem($value)],
             $values,
         );
     }

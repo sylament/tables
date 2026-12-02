@@ -154,7 +154,7 @@ trait HasCellState
             return $values[0] ?? null;
         }
 
-        $values = array_values(array_filter($values, static fn (mixed $value): bool => !blank($value)));
+        $values = array_values(array_filter($values, static fn(mixed $value): bool => !blank($value)));
 
         if ($this->isDistinctList()) {
             $values = array_values(array_unique($values, SORT_REGULAR));

@@ -154,7 +154,7 @@ class Column extends ViewComponent
     private function getKebabCasedName(): string
     {
         return implode('.', array_map(
-            static fn (string $segment): string => (string) u($segment)->camel()->kebab(),
+            static fn(string $segment): string => (string) u($segment)->camel()->kebab(),
             explode('.', $this->getName()),
         ));
     }

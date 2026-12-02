@@ -24,6 +24,5 @@ final readonly class Hop
         public string $property,
         public string $targetClass,
         public bool $isToMany,
-    ) {
-    }
+    ) {}
 }

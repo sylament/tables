@@ -443,7 +443,7 @@ class ImageColumn extends Column
         $defaultImageUrl = $this->getDefaultImageUrl();
 
         return array_map(
-            fn (mixed $value): array => [
+            fn(mixed $value): array => [
                 'url' => filled($value) && is_string($value)
                     ? ($this->getImageUrl($value) ?? $defaultImageUrl)
                     : $defaultImageUrl,
