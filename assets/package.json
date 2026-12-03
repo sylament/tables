@@ -5,8 +5,8 @@
   "scripts": {
     "clean": "rm -rf dist",
     "build": "pnpm clean && pnpm test:types && pnpm build:js",
-    "build:js": "node scripts/build-js.mjs",
-    "watch": "node scripts/build-js.mjs --watch",
+    "build:js": "node ../../support/assets/scripts/build-js.mjs",
+    "watch": "node ../../support/assets/scripts/build-js.mjs --watch",
     "test:types": "tsc --noEmit"
   },
   "symfony": {
@@ -44,7 +44,6 @@
     "@hotwired/stimulus": "catalog:",
     "@sylament/support": "workspace:*",
     "@symfony/ux-live-component": "catalog:",
-    "esbuild": "catalog:",
     "typescript": "catalog:"
   }
 }

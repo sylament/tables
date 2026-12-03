@@ -649,9 +649,8 @@ export default class extends Controller<HTMLElement> {
       return;
     }
 
-    const [from, to] = [start, end].sort((a, b) => a - b);
     const keys = checkboxes
-      .slice(from, to + 1)
+      .slice(Math.min(start, end), Math.max(start, end) + 1)
       .filter((element) => element !== checkbox)
       .map((element) => element.value);
 

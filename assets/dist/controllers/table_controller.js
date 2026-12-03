@@ -457,8 +457,7 @@ class table_controller_default extends Controller {
     if (start === -1 || end === -1) {
       return;
     }
-    const [from, to] = [start, end].sort((a, b) => a - b);
-    const keys = checkboxes.slice(from, to + 1).filter((element) => element !== checkbox).map((element) => element.value);
+    const keys = checkboxes.slice(Math.min(start, end), Math.max(start, end) + 1).filter((element) => element !== checkbox).map((element) => element.value);
     const state = this.#state();
     if (checkbox.checked) {
       this.#selectRecords(state, keys);
