@@ -137,7 +137,8 @@ trait HasFilters
 
         $this->cacheSchema('tableFiltersForm', $schema);
 
-        return $schema;
+        // After cacheSchema(), which keys the schema by its name: the host id keeps its ids unique per host.
+        return $schema->key('tableFiltersForm.' . $this->getSchemasHostId());
     }
 
     /**
