@@ -30,13 +30,14 @@ trait HasHeaderActions
      */
     public function headerActions(array|ActionGroup $actions, HeaderActionsPosition|Closure|null $position = null): static
     {
-        foreach ($this->headerActions as $existingAction) {
+        $existingActions = $this->headerActions;
+        $this->headerActions = [];
+
+        foreach ($existingActions as $existingAction) {
             $this->removeCachedActions($existingAction instanceof ActionGroup
                 ? $existingAction->getFlatActions()
                 : [$existingAction]);
         }
-
-        $this->headerActions = [];
 
         $this->pushHeaderActions($actions);
 

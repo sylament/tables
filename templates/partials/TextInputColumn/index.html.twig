@@ -35,9 +35,9 @@
             :suffixIconColor="component.getSuffixIconColor ?? 'gray'"
         >
             <input {{ sy_attrs({
-                class: ['sy-fo-input', {
-                    'sy-fo-input-has-inline-prefix': hasInlinePrefix,
-                    'sy-fo-input-has-inline-suffix': hasInlineSuffix,
+                class: ['sy-input', {
+                    'sy-input-has-inline-prefix': hasInlinePrefix,
+                    'sy-input-has-inline-suffix': hasInlineSuffix,
                 }],
                 type: component.getType,
                 value: state,

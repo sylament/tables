@@ -128,12 +128,21 @@ trait CanFormatState
             $thousandsSeparator = $summarizer->evaluate($thousandsSeparator);
 
             if ($decimalSeparator !== ArgumentValue::Default || $thousandsSeparator !== ArgumentValue::Default) {
-                return number_format(
-                    (float) $state,
-                    $precision ?? 0,
-                    $decimalSeparator === ArgumentValue::Default ? '.' : $decimalSeparator,
-                    $thousandsSeparator === ArgumentValue::Default ? ',' : $thousandsSeparator,
-                );
+                $decimalSeparator = $decimalSeparator === ArgumentValue::Default ? '.' : $decimalSeparator;
+                $thousandsSeparator = $thousandsSeparator === ArgumentValue::Default ? ',' : $thousandsSeparator;
+
+                if ($precision !== null) {
+                    return number_format((float) $state, $precision, $decimalSeparator, $thousandsSeparator);
+                }
+
+                $formatter = new NumberFormatter('en', NumberFormatter::DECIMAL);
+                $maxPrecision = $summarizer->evaluate($maxDecimalPlaces);
+
+                if ($maxPrecision !== null) {
+                    $formatter->setAttribute(NumberFormatter::MAX_FRACTION_DIGITS, $maxPrecision);
+                }
+
+                return strtr($summarizer->formatterResult($formatter->format((float) $state)), [',' => $thousandsSeparator ?? ',', '.' => $decimalSeparator ?? '.']);
             }
 
             $formatter = new NumberFormatter($summarizer->resolveNumberLocale($locale), NumberFormatter::DECIMAL);
@@ -300,9 +309,11 @@ trait CanFormatState
             $state = $this->truncateState($state);
         }
 
-        $affixed = $this->affixState($state, $isMarkup);
+        if (mb_trim($state) === '') {
+            return $this->translateText($this->evaluate($this->placeholder));
+        }
 
-        return mb_trim((string) $affixed) === '' ? $this->translateText($this->evaluate($this->placeholder)) : $affixed;
+        return $this->affixState($state, $isMarkup);
     }
 
     /**

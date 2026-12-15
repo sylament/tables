@@ -37,6 +37,11 @@ class BaseFilter extends Component
 
     protected string $evaluationIdentifier = 'filter';
 
+    /**
+     * @internal memo: configure() has returned, so a call on the filter is the developer's own
+     */
+    protected bool $isConfigured = false;
+
     public static function make(?string $name = null): static
     {
         $name ??= static::getDefaultName();
@@ -57,6 +62,15 @@ class BaseFilter extends Component
     public static function getDefaultName(): ?string
     {
         return null;
+    }
+
+    public function configure(): static
+    {
+        parent::configure();
+
+        $this->isConfigured = true;
+
+        return $this;
     }
 
     public function getActiveCount(): int

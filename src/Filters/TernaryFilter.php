@@ -6,6 +6,7 @@ namespace Sylament\Tables\Filters;
 
 use Closure;
 use Doctrine\ORM\QueryBuilder;
+use LogicException;
 use Sylament\Forms\Components\Select;
 use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\Contracts\Translation\TranslatableInterface;
@@ -37,6 +38,15 @@ class TernaryFilter extends SelectFilter
 
             return [$this->makeStateIndicator($this->getIndicator(), (string) $stateLabel)];
         });
+    }
+
+    public function isMultiple(): bool
+    {
+        if ($this->isMultipleByCaller && parent::isMultiple()) {
+            throw new LogicException(sprintf('The ternary filter [%s] cannot be multiple(): Yes, No and the empty choice are one value.', $this->getName()));
+        }
+
+        return false;
     }
 
     public function trueLabel(string|TranslatableInterface|Closure|null $label): static

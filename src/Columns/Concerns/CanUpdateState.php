@@ -91,11 +91,11 @@ trait CanUpdateState
         $this->callBeforeStateUpdated($state);
 
         if ($this->updateStateUsing instanceof Closure) {
-            try {
-                return $this->evaluate($this->updateStateUsing, ['state' => $state]);
-            } finally {
-                $this->callAfterStateUpdated($state);
-            }
+            $result = $this->evaluate($this->updateStateUsing, ['state' => $state]);
+
+            $this->callAfterStateUpdated($state);
+
+            return $result;
         }
 
         $record = $this->getRecord();

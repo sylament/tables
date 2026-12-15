@@ -99,17 +99,15 @@ trait HasFilters
 
     public function getTableFiltersForm(): Schema
     {
-        if (!$this instanceof InteractsWithSchemas) {
-            throw new LogicException('Table filters need a schema host: ' . static::class . ' must implement ' . InteractsWithSchemas::class . ' and use the ' . HasSchemas::class . ' trait.');
-        }
+        $host = $this->getTableFiltersSchemaHost();
 
-        if ($this->hasCachedSchema('tableFiltersForm')) {
-            return $this->getSchema('tableFiltersForm');
+        if ($host->hasCachedSchema('tableFiltersForm')) {
+            return $host->getSchema('tableFiltersForm');
         }
 
         $table = $this->getTable();
 
-        $schema = $this->makeSchema()
+        $schema = $host->makeSchema()
             ->components($table->getFiltersFormSchema())
             ->columns($table->getFiltersFormColumns());
 
@@ -135,10 +133,24 @@ trait HasFilters
             }
         }
 
-        $this->cacheSchema('tableFiltersForm', $schema);
+        $host->cacheSchema('tableFiltersForm', $schema);
 
         // After cacheSchema(), which keys the schema by its name: the host id keeps its ids unique per host.
-        return $schema->key('tableFiltersForm.' . $this->getSchemasHostId());
+        return $schema->key('tableFiltersForm.' . $host->getSchemasHostId());
+    }
+
+    private function getTableFiltersSchemaHost(): InteractsWithSchemas
+    {
+        if (!$this instanceof InteractsWithSchemas) {
+            throw new LogicException('Table filters need a schema host: ' . static::class . ' must implement ' . InteractsWithSchemas::class . ' and use the ' . HasSchemas::class . ' trait.');
+        }
+
+        return $this;
+    }
+
+    private function getTableFiltersSchemaHostOrNull(): ?InteractsWithSchemas
+    {
+        return $this instanceof InteractsWithSchemas ? $this : null;
     }
 
     /**
@@ -257,7 +269,7 @@ trait HasFilters
     #[PostHydrate(priority: 10)]
     public function afterTableFiltersFormHydrated(): void
     {
-        if (!$this instanceof InteractsWithSchemas) {
+        if ($this->getTableFiltersSchemaHostOrNull() === null) {
             return;
         }
 

@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Sylament\Tables\Table\Concerns;
 
+use LogicException;
 use Sylament\Actions\Action;
+use Sylament\Actions\ActionGroup;
 use Sylament\Actions\BulkAction;
 
 trait HasActions
@@ -59,9 +61,15 @@ trait HasActions
      * The two maps split on the class, not on `isBulk()`: an
      * `Action::make(…)->bulk()` that is no `BulkAction` lands in the record map,
      * where a bulk mount reaches it only through the resolver's fall-through.
+     *
+     * @throws LogicException when a `BulkAction` is made `bulk(false)`
      */
     protected function cacheAction(Action $action, bool $shouldOverwriteExistingAction = true): void
     {
+        if ($action instanceof BulkAction && !$action->isBulk()) {
+            throw new LogicException(sprintf('The bulk action [%s] is made bulk(false), but a BulkAction always runs on the selected records; make it an Action instead.', $action->getName()));
+        }
+
         if (!$shouldOverwriteExistingAction) {
             if ($action instanceof BulkAction) {
                 $this->flatBulkActions[$action->getName()] ??= $action;
@@ -95,12 +103,33 @@ trait HasActions
 
     /**
      * Evicts by identity, never by name, so a set re-registering itself cannot
-     * drop a same-named action another registration owns.
+     * drop a same-named action another registration owns, and keeps an action
+     * another list or a column still holds. A setter empties its own list
+     * before it calls this, or the pass finds the replaced actions still there.
      *
      * @param array<Action> $actions
      */
     protected function removeCachedActions(array $actions): void
     {
+        $remainingActions = [];
+
+        foreach ([...$this->headerActions, ...$this->toolbarActions, ...$this->recordActions, ...$this->emptyStateActions] as $action) {
+            if ($action instanceof ActionGroup) {
+                $remainingActions = [...$remainingActions, ...array_values($action->getFlatActions())];
+            } else {
+                $remainingActions[] = $action;
+            }
+        }
+
+        foreach ($this->columns as $column) {
+            $remainingActions[] = $column->getAction();
+        }
+
+        $actions = array_filter(
+            $actions,
+            static fn(Action $action): bool => !in_array($action, $remainingActions, true),
+        );
+
         $this->flatActions = array_filter(
             $this->flatActions,
             static fn(Action $existingAction): bool => !in_array($existingAction, $actions, true),

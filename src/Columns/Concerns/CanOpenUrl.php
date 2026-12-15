@@ -10,6 +10,8 @@ use function Sylament\Support\sanitize_url;
 
 trait CanOpenUrl
 {
+    private const array URL_SCHEMES = ['http', 'https', 'mailto', 'tel'];
+
     protected bool|Closure $shouldOpenUrlInNewTab = false;
 
     protected string|Closure|null $url = null;
@@ -41,7 +43,7 @@ trait CanOpenUrl
     {
         if (func_num_args() === 1) {
             return $this->hasStateBasedUrls()
-                ? sanitize_url($this->evaluate($this->url, ['state' => $state]))
+                ? sanitize_url($this->evaluate($this->url, ['state' => $state]), self::URL_SCHEMES)
                 : null;
         }
 
@@ -49,7 +51,7 @@ trait CanOpenUrl
             return null;
         }
 
-        return sanitize_url($this->evaluate($this->url));
+        return sanitize_url($this->evaluate($this->url), self::URL_SCHEMES);
     }
 
     public function hasStateBasedUrls(): bool

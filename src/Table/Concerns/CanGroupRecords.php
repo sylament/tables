@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sylament\Tables\Table\Concerns;
 
 use Closure;
+use LogicException;
 use Sylament\Actions\Action;
 use Sylament\Tables\Grouping\Group;
 use Sylament\Tables\Twig\TablesIconAlias;
@@ -129,6 +130,9 @@ trait CanGroupRecords
      * The group a table falls back to — a declared instance, the registered
      * group of that id, or one built on the spot for an id `groups()` never
      * offered, which is how a table groups by something the user cannot change.
+     * A declared instance may not share the id of a group `groups()` offers
+     * unless it is that instance, since the table uses the offered one and the
+     * instance's own configuration would be dropped in silence.
      */
     public function getDefaultGroup(): ?Group
     {
@@ -139,6 +143,12 @@ trait CanGroupRecords
         }
 
         if ($defaultGroup instanceof Group) {
+            $offeredGroup = $this->getGroup($defaultGroup->getId());
+
+            if ($offeredGroup instanceof Group && $offeredGroup !== $defaultGroup) {
+                throw new LogicException(sprintf('The default group [%1$s] is also offered by groups(), whose group the table uses: pass defaultGroup(\'%1$s\') and configure the group in groups().', $defaultGroup->getId()));
+            }
+
             return $defaultGroup->table($this);
         }
 

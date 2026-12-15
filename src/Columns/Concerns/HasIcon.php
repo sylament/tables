@@ -99,7 +99,7 @@ trait HasIcon
             return IconPosition::Before;
         }
 
-        return IconPosition::tryFrom($position) ?? IconPosition::Before;
+        return IconPosition::from($position);
     }
 
     public function hasIcon(): bool

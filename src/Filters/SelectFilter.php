@@ -27,6 +27,11 @@ class SelectFilter extends BaseFilter
 
     protected bool|Closure $isMultiple = false;
 
+    /**
+     * @internal memo: the developer's own chain asked for multiple(), after configure() returned
+     */
+    protected bool $isMultipleByCaller = false;
+
     protected bool|Closure $isStatic = false;
 
     protected function setUp(): void
@@ -74,6 +79,7 @@ class SelectFilter extends BaseFilter
     public function multiple(bool|Closure $condition = true): static
     {
         $this->isMultiple = $condition;
+        $this->isMultipleByCaller = $this->isConfigured && $condition !== false;
 
         return $this;
     }

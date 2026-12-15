@@ -42,7 +42,7 @@ trait CanPersistTableState
         $table = $this->getTable();
 
         if ($table->persistsFiltersInSession() && $this->tableFilters === []) {
-            $storedFilters = $this->readTableSessionState('filters');
+            $storedFilters = $this->readTableSessionState('filters', isTenantScoped: true);
 
             if (self::isPersistedTableFilterBag($storedFilters)) {
                 $this->tableFilters = $storedFilters;
@@ -50,7 +50,7 @@ trait CanPersistTableState
         }
 
         if ($table->persistsSearchInSession() && blank($this->tableSearch)) {
-            $storedSearch = $this->readTableSessionState('search');
+            $storedSearch = $this->readTableSessionState('search', isTenantScoped: true);
 
             if (is_string($storedSearch)) {
                 $this->tableSearch = $storedSearch;
@@ -58,7 +58,7 @@ trait CanPersistTableState
         }
 
         if ($table->persistsColumnSearchesInSession() && $this->tableColumnSearches === []) {
-            $storedSearches = $this->readTableSessionState('column_search');
+            $storedSearches = $this->readTableSessionState('column_search', isTenantScoped: true);
 
             if (self::isPersistedTableFilterBag($storedSearches)) {
                 $this->tableColumnSearches = $storedSearches;
@@ -87,36 +87,40 @@ trait CanPersistTableState
     }
 
     /**
-     * Filament's shape: the host class alone, so two instances of one page share
-     * a table's remembered state and two different pages never do.
+     * `sylament.tables.{sha256(class)}.{key}`: the host class alone, so two
+     * instances of one page share a table's remembered state and two different
+     * pages never do. `$isTenantScoped` is accepted for Filament's signature and
+     * adds no segment until tenancy exists.
      */
-    protected function getTableSessionKey(string $suffix): string
+    public function getTableSessionKey(string $key, bool $isTenantScoped = false): string
     {
-        return sprintf('sylament.tables.%s_%s', md5(static::class), $suffix);
+        $table = hash('sha256', static::class);
+
+        return "sylament.tables.{$table}.{$key}";
     }
 
     /**
      * @internal
      */
-    protected function persistTableStateToSession(string $suffix, mixed $value): void
+    protected function persistTableStateToSession(string $key, mixed $value, bool $isTenantScoped = false): void
     {
-        $this->getTableStateSession()?->set($this->getTableSessionKey($suffix), $value);
+        $this->getTableStateSession()?->set($this->getTableSessionKey($key, $isTenantScoped), $value);
     }
 
     /**
      * @internal
      */
-    protected function readTableSessionState(string $suffix): mixed
+    protected function readTableSessionState(string $key, bool $isTenantScoped = false): mixed
     {
-        return $this->getTableStateSession()?->get($this->getTableSessionKey($suffix));
+        return $this->getTableStateSession()?->get($this->getTableSessionKey($key, $isTenantScoped));
     }
 
     /**
      * @internal
      */
-    protected function forgetTableSessionState(string $suffix): void
+    protected function forgetTableSessionState(string $key, bool $isTenantScoped = false): void
     {
-        $this->getTableStateSession()?->remove($this->getTableSessionKey($suffix));
+        $this->getTableStateSession()?->remove($this->getTableSessionKey($key, $isTenantScoped));
     }
 
     /**
@@ -140,7 +144,7 @@ trait CanPersistTableState
             return;
         }
 
-        $this->persistTableStateToSession('search', $this->tableSearch);
+        $this->persistTableStateToSession('search', $this->tableSearch, isTenantScoped: true);
     }
 
     /**
@@ -152,7 +156,7 @@ trait CanPersistTableState
             return;
         }
 
-        $this->persistTableStateToSession('column_search', $this->tableColumnSearches);
+        $this->persistTableStateToSession('column_search', $this->tableColumnSearches, isTenantScoped: true);
     }
 
     /**
@@ -164,7 +168,7 @@ trait CanPersistTableState
             return;
         }
 
-        $this->persistTableStateToSession('filters', $this->tableFilters);
+        $this->persistTableStateToSession('filters', $this->tableFilters, isTenantScoped: true);
     }
 
     /**

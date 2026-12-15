@@ -26,13 +26,14 @@ trait HasToolbarActions
      */
     public function toolbarActions(array|ActionGroup $actions): static
     {
-        foreach ($this->toolbarActions as $existingAction) {
+        $existingActions = $this->toolbarActions;
+        $this->toolbarActions = [];
+
+        foreach ($existingActions as $existingAction) {
             $this->removeCachedActions($existingAction instanceof ActionGroup
                 ? $existingAction->getFlatActions()
                 : [$existingAction]);
         }
-
-        $this->toolbarActions = [];
 
         $this->pushToolbarActions($actions);
 

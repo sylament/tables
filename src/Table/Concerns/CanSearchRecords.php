@@ -7,6 +7,7 @@ namespace Sylament\Tables\Table\Concerns;
 use Closure;
 use Doctrine\ORM\Query\Expr\Orx;
 use Doctrine\ORM\QueryBuilder;
+use InvalidArgumentException;
 use Stringable;
 use Sylament\Tables\Columns\Column;
 use Sylament\Tables\Filters\Indicator;
@@ -128,12 +129,14 @@ trait CanSearchRecords
     /**
      * The debounce as ux-live-component's `debounce(N)` modifier wants it —
      * Filament's duration strings (`500ms`, `1s`, bare numbers) translated,
-     * anything unparseable falling back to 500.
+     * anything else refused.
      */
     public function getSearchDebounceMilliseconds(): int
     {
-        if (preg_match('/^(\d+(?:\.\d+)?)\s*(ms|s)?$/', mb_trim($this->getSearchDebounce()), $matches) !== 1) {
-            return 500;
+        $debounce = $this->getSearchDebounce();
+
+        if (preg_match('/^(\d+(?:\.\d+)?)\s*(ms|s)?$/', mb_trim($debounce), $matches) !== 1) {
+            throw new InvalidArgumentException(sprintf("The debounce [%s] is no duration: write milliseconds (500, '500ms') or seconds ('1s').", $debounce));
         }
 
         $value = (float) $matches[1];

@@ -48,7 +48,8 @@
                             :iconAlias="constant('Sylament\\Tables\\Twig\\TablesIconAlias::REORDER_HANDLE')"
                             color="gray"
                             size="sm"
-                            :label="'table.column_manager.actions.reorder.label'|trans({column: item.name}, domain: 'sylament-tables')"
+                            aria-hidden="true"
+                            tabindex="-1"
                             :data-sortable-handle="true"
                         />
                     {% endif %}

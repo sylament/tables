@@ -37,9 +37,21 @@ trait HasBulkActions
     public bool $isTrackingDeselectedTableRecords = false;
 
     /**
+     * What a fetching read of the selection resolved.
+     *
      * @var list<object|array<string, mixed>>|list<string>|null
      */
     protected ?array $cachedSelectedTableRecords = null;
+
+    /**
+     * What a read of the selection's keys resolved, apart from the fetching
+     * read's memo so that neither hands the other its shape.
+     *
+     * @internal
+     *
+     * @var list<object|array<string, mixed>>|list<string>|null
+     */
+    protected ?array $cachedSelectedTableRecordKeys = null;
 
     /**
      * Enumerated group keys by group, the blank group under `"\0"` since null is
@@ -75,14 +87,22 @@ trait HasBulkActions
      */
     public function getSelectedTableRecords(bool $shouldFetchSelectedRecords = true): array
     {
-        if ($this->cachedSelectedTableRecords !== null) {
-            return $this->cachedSelectedTableRecords;
+        if ($shouldFetchSelectedRecords) {
+            return $this->cachedSelectedTableRecords ??= $this->resolveSelectedTableRecords(true);
         }
 
+        return $this->cachedSelectedTableRecordKeys ??= $this->resolveSelectedTableRecords(false);
+    }
+
+    /**
+     * @return list<object|array<string, mixed>>|list<string>
+     */
+    private function resolveSelectedTableRecords(bool $shouldFetchSelectedRecords): array
+    {
         $selectedKeys = $this->normalizedSelectedTableRecordKeys($this->selectedTableRecordKeys);
 
         if ($selectedKeys === [] && !$this->tracksDeselectedTableRecords()) {
-            return $this->cachedSelectedTableRecords = [];
+            return [];
         }
 
         $table = $this->getTable();
@@ -94,23 +114,23 @@ trait HasBulkActions
                 ? array_diff_key($records, array_flip($this->normalizedSelectedTableRecordKeys($this->deselectedTableRecords)))
                 : array_intersect_key($records, array_flip($selectedKeys));
 
-            return $this->cachedSelectedTableRecords = $this->filterSelectableTableRecords(array_values($resolvedRecords));
+            return $this->filterSelectableTableRecords(array_values($resolvedRecords));
         }
 
         if ($this->hasCompositeTableRecordKeys()) {
-            return $this->cachedSelectedTableRecords = $this->resolveCompositeSelectedTableRecords($shouldFetchSelectedRecords);
+            return $this->resolveCompositeSelectedTableRecords($shouldFetchSelectedRecords);
         }
 
         $query = $this->getSelectedTableRecordsQuery($shouldFetchSelectedRecords);
 
         if (!$shouldFetchSelectedRecords) {
-            return $this->cachedSelectedTableRecords = $this->pluckTableRecordKeys($query);
+            return $this->pluckTableRecordKeys($query);
         }
 
         /** @var list<object> $records */
         $records = $query->getQuery()->getResult();
 
-        return $this->cachedSelectedTableRecords = $this->filterSelectableTableRecords($records);
+        return $this->filterSelectableTableRecords($records);
     }
 
     /**
@@ -389,6 +409,7 @@ trait HasBulkActions
         $this->deselectedTableRecords = [];
         $this->selectedTableRecordKeys = $this->getAllSelectableTableRecordKeys();
         $this->cachedSelectedTableRecords = null;
+        $this->cachedSelectedTableRecordKeys = null;
         $this->cachedGroupedSelectableTableRecordKeys = [];
     }
 
@@ -401,6 +422,7 @@ trait HasBulkActions
         $this->deselectedTableRecords = [];
         $this->isTrackingDeselectedTableRecords = false;
         $this->cachedSelectedTableRecords = null;
+        $this->cachedSelectedTableRecordKeys = null;
         $this->cachedGroupedSelectableTableRecordKeys = [];
     }
 
@@ -470,6 +492,14 @@ trait HasBulkActions
             }
 
             return $keys;
+        }
+
+        foreach ($table->getRecords() as $record) {
+            if ($grouping->getStringKey($record) === $group) {
+                $grouping->assertDefaultScopeFinds($record, $group);
+
+                break;
+            }
         }
 
         $query = $grouping->scopeQueryByKey($this->getFilteredTableQueryOrFail(), $group);

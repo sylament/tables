@@ -37,6 +37,7 @@
         "symfony/translation": "^8.2",
         "symfony/translation-contracts": "^3.6",
         "symfony/twig-bridge": "^8.2",
+        "symfony/twig-bundle": "^8.2",
         "symfony/ux-live-component": "^3.5",
         "symfony/ux-twig-component": "^3.5",
         "symfony/validator": "^8.2",
@@ -46,6 +47,7 @@
     "suggest": {
         "league/commonmark": "Renders TextColumn::markdown() cells; without it the column throws when markdown() is set.",
         "phpunit/phpunit": "The testing API in src/Testing, which only an application's test suite loads.",
+        "symfony/css-selector": "The CSS filter the testing API in src/Testing reads the rendered table's records with.",
         "symfony/dom-crawler": "The rendered table the testing API in src/Testing reads records from.",
         "symfony/maker-bundle": "The make:sylament-* makers; they register only when MakerBundle is in the kernel."
     },

@@ -43,16 +43,18 @@ trait HasEmptyState
     }
 
     /**
-     * Clear-then-push, matching the header setter's shape without its eviction:
-     * the previous set leaves the flat action cache alone, so an action named
-     * there stays resolvable — and `hasAction('create')`, the default
-     * description's gate, keeps counting it.
-     *
      * @param array<Action|ActionGroup>|ActionGroup $actions
      */
     public function emptyStateActions(array|ActionGroup $actions, bool $shouldOverwriteExistingActions = false): static
     {
+        $existingActions = $this->emptyStateActions;
         $this->emptyStateActions = [];
+
+        foreach ($existingActions as $existingAction) {
+            $this->removeCachedActions($existingAction instanceof ActionGroup
+                ? $existingAction->getFlatActions()
+                : [$existingAction]);
+        }
 
         return $this->pushEmptyStateActions($actions, $shouldOverwriteExistingActions);
     }

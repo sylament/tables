@@ -21,6 +21,13 @@
             @apply ring ring-white dark:ring-gray-900;
         }
 
+        &.sy-ta-image-ring-0 {
+            & img,
+            & .sy-ta-image-limited-remaining-text {
+                @apply ring-0;
+            }
+        }
+
         &.sy-ta-image-ring-1 {
             & img,
             & .sy-ta-image-limited-remaining-text {
@@ -35,10 +42,45 @@
             }
         }
 
+        &.sy-ta-image-ring-3 {
+            & img,
+            & .sy-ta-image-limited-remaining-text {
+                @apply ring-3;
+            }
+        }
+
         &.sy-ta-image-ring-4 {
             & img,
             & .sy-ta-image-limited-remaining-text {
                 @apply ring-4;
+            }
+        }
+
+        &.sy-ta-image-ring-5 {
+            & img,
+            & .sy-ta-image-limited-remaining-text {
+                @apply ring-5;
+            }
+        }
+
+        &.sy-ta-image-ring-6 {
+            & img,
+            & .sy-ta-image-limited-remaining-text {
+                @apply ring-6;
+            }
+        }
+
+        &.sy-ta-image-ring-7 {
+            & img,
+            & .sy-ta-image-limited-remaining-text {
+                @apply ring-7;
+            }
+        }
+
+        &.sy-ta-image-ring-8 {
+            & img,
+            & .sy-ta-image-limited-remaining-text {
+                @apply ring-8;
             }
         }
     }

@@ -152,7 +152,11 @@ trait CanSortRecords
             $column = $table->getSortableVisibleColumn($tableSortColumn);
 
             if ($column instanceof Column) {
-                $column->applySort($query, $this->getTableSortDirection() === 'desc' ? 'desc' : 'asc');
+                if ($column->isToggledHidden()) {
+                    $tableSortColumn = null;
+                } else {
+                    $column->applySort($query, $this->getTableSortDirection() === 'desc' ? 'desc' : 'asc');
+                }
             }
         }
 
@@ -163,6 +167,10 @@ trait CanSortRecords
             $defaultSortColumn = $table->getSortableVisibleColumn($defaultSort);
 
             if ($defaultSortColumn instanceof Column) {
+                if ($defaultSortColumn->isToggledHidden() && $defaultSort === $this->getTableSortColumn()) {
+                    $sortDirection = $this->getTableSortDirection() === 'desc' ? 'desc' : 'asc';
+                }
+
                 $defaultSortColumn->applySort($query, $sortDirection);
             } else {
                 $query->addOrderBy(ColumnPathResolver::resolveOrderable($query, $defaultSort), SortDirections::from($sortDirection));

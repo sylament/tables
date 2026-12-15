@@ -40,11 +40,13 @@ trait CanReorderRecords
 
     /**
      * The new order the drag produced, as record keys. Every key is untrusted,
-     * so the write re-resolves them through the table's own query and assigns
-     * positions 1..N by array position — a key the query does not answer for is
-     * skipped, and its slot is left as a gap in the numbering — and one flush
-     * carries the lot, so lifecycle callbacks, versioning and the unit of work
-     * stay honest.
+     * so the write re-resolves them through the table's own query, and a key it
+     * does not answer for takes no position. The records it does answer for
+     * swap the positions they already hold, in the order posted, so the records
+     * the order leaves out (another page, or rows a search or filter hides)
+     * keep their place; the positions are numbered from 1 instead when one is
+     * null or two tie. One flush carries the lot, so lifecycle callbacks,
+     * versioning and the unit of work stay honest.
      *
      * @param array<mixed> $order
      */
@@ -57,10 +59,10 @@ trait CanReorderRecords
             return;
         }
 
-        $order = array_values(array_map(
+        $order = array_values(array_unique(array_map(
             static fn(mixed $key): string => (string) $key,
             array_filter($order, static fn(mixed $key): bool => is_scalar($key) && !is_bool($key)),
-        ));
+        )));
 
         $column = (string) $table->getReorderColumn();
         $query = $table->hasQuery() ? $table->getQuery() : null;
@@ -75,14 +77,24 @@ trait CanReorderRecords
         $records = $this->resolveReorderedTableRecords($query, $order);
         $accessor = $table->getPropertyAccessor();
 
-        foreach ($table->getReorderDirection() === 'desc' ? array_reverse($order) : $order as $index => $key) {
-            $record = $records[$key] ?? null;
+        $ordered = array_values(array_filter(array_map(
+            static fn(string $key): ?object => $records[$key] ?? null,
+            $table->getReorderDirection() === 'desc' ? array_reverse($order) : $order,
+        )));
 
-            if ($record === null) {
-                continue;
-            }
+        $positions = array_map(
+            static fn(object $record): mixed => $accessor->getFromRecord($record, $column),
+            $ordered,
+        );
 
-            $accessor->setOnRecord($record, $column, $index + 1);
+        if (in_array(null, $positions, true) || count(array_unique($positions, SORT_REGULAR)) !== count($positions)) {
+            $positions = $ordered === [] ? [] : range(1, count($ordered));
+        } else {
+            sort($positions);
+        }
+
+        foreach ($ordered as $index => $record) {
+            $accessor->setOnRecord($record, $column, $positions[$index]);
         }
 
         $entityManager->flush();

@@ -80,9 +80,9 @@ trait HasTable
 
     /**
      * Where a host binds one of its table-state props to the query string —
-     * `page`, `sort`, `search`, `filters`, `grouping` or `tab`. Null everywhere
-     * by default, so a card, a modal or a relation manager carries no URL state
-     * at all and only a routed page opts in.
+     * `page`, `sort`, `search`, `filters`, `grouping` or `tab`. Null by
+     * default, so a card or a modal carries no URL state; the routed pages opt
+     * in for every name, and a relation manager for its page alone.
      *
      * Read from the `LiveProp` modifiers, which UX runs during hydration before
      * any `#[PostHydrate]` hook: an override must stay cheap and side-effect
@@ -281,6 +281,24 @@ trait HasTable
     }
 
     /**
+     * One entry per visible declared filter, read as the query lane reads it,
+     * so a name the client invented is dropped and a slice that is no
+     * field-keyed map reads as [].
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    private function getTableFilterStates(): array
+    {
+        $states = [];
+
+        foreach (array_keys($this->getTable()->getFilters()) as $name) {
+            $states[$name] = $this->getTableFilterState($name) ?? [];
+        }
+
+        return $states;
+    }
+
+    /**
      * @internal
      *
      * @return array<array-key, object|array<string, mixed>>|Paginator keyed by record key
@@ -293,7 +311,7 @@ trait HasTable
         if ($dataSource instanceof Closure) {
             return $this->keyDataSourceRecords($table->evaluate($dataSource, [
                 'columnSearches' => fn(): array => $this->getTableColumnSearches(),
-                'filters' => fn(): array => $this->tableFilters,
+                'filters' => fn(): array => $this->getTableFilterStates(),
                 'page' => fn(): int => $this->getTablePage(),
                 'recordsPerPage' => fn(): int|string|null => $this->getTableRecordsPerPage(),
                 'search' => fn(): ?string => $this->getTableSearch(),

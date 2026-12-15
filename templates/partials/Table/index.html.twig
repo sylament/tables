@@ -158,7 +158,7 @@
 {% if groupingVisible %}
     {% set groupSelect %}
         <select {{ sy_attrs({
-            class: 'sy-fo-select',
+            class: 'sy-select-input',
             'aria-label': 'table.grouping.fields.group.label'|trans(domain: 'sylament-tables'),
         }, stimulus_target('sylament--tables--table', 'groupColumn'), stimulus_action('sylament--tables--table', 'group', 'change')) }}>
             <option {{ sy_attrs({value: '', selected: groupColumn is null}) }}>-</option>
@@ -174,7 +174,7 @@
 
     {% set directionSelect %}
         <select {{ sy_attrs({
-            class: 'sy-fo-select',
+            class: 'sy-select-input',
             'aria-label': 'table.grouping.fields.direction.label'|trans(domain: 'sylament-tables'),
         }, stimulus_target('sylament--tables--table', 'groupDirection'), stimulus_action('sylament--tables--table', 'group', 'change')) }}>
             <option {{ sy_attrs({value: 'asc', selected: groupDirection != 'desc'}) }}>{{ 'table.grouping.fields.direction.options.asc'|trans(domain: 'sylament-tables') }}</option>
@@ -532,13 +532,13 @@
                 {% if filtersCollapsible %}
                     <details {{ sy_attrs({class: 'sy-ta-filters-above-content-ctn sy-ta-filters-collapsible', open: activeFiltersCount > 0}) }}>
                         <summary class="sy-ta-filters-summary">
+                            {% set triggerAction = component.getFiltersTriggerAction %}
                             <span class="sy-ta-filters-trigger">
                                 <twig:SylamentSupport:IconButton
                                     tag="span"
-                                    icon="heroicons:funnel-20-solid"
-                                    :iconAlias="constant('Sylament\\Tables\\Twig\\TablesIconAlias::ACTIONS_FILTER')"
-                                    color="gray"
-                                    :label="'table.actions.filter.label'|trans(domain: 'sylament-tables')"
+                                    :icon="triggerAction.getIcon"
+                                    :color="triggerAction.getColor ?? 'gray'"
+                                    :label="triggerAction.getLabel"
                                 />{{ filtersCountBadge }}</span>
                         </summary>
 

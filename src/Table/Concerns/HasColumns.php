@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sylament\Tables\Table\Concerns;
 
+use LogicException;
 use Sylament\Actions\Action;
 use Sylament\Tables\Columns\Column;
 
@@ -21,16 +22,42 @@ trait HasColumns
 
     /**
      * @param array<Column> $columns
+     *
+     * @throws LogicException when two columns of the set share a name
      */
     public function columns(array $columns): static
     {
+        $newColumns = [];
+
+        foreach ($columns as $column) {
+            if (isset($newColumns[$column->getName()])) {
+                throw new LogicException(sprintf('The table lists more than one column named [%s]: give the second its own name and a state().', $column->getName()));
+            }
+
+            $newColumns[$column->getName()] = $column;
+        }
+
+        $existingActions = [];
+
+        foreach ($this->columns as $existingColumn) {
+            $existingAction = $existingColumn->getAction();
+
+            if (!$existingAction instanceof Action) {
+                continue;
+            }
+
+            $existingActions[] = $existingAction;
+        }
+
         $this->columns = [];
         $this->cachedVisibleColumns = null;
 
-        foreach ($columns as $column) {
+        $this->removeCachedActions($existingActions);
+
+        foreach ($newColumns as $name => $column) {
             $column->table($this);
 
-            $this->columns[$column->getName()] = $column;
+            $this->columns[$name] = $column;
         }
 
         foreach ($this->columns as $column) {

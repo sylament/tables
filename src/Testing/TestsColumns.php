@@ -7,7 +7,6 @@ namespace Sylament\Tables\Testing;
 use Closure;
 use LogicException;
 use PHPUnit\Framework\Assert;
-use Sylament\Support\ArrayRecord;
 use Sylament\Tables\Columns\Column;
 use Sylament\Tables\Contracts\InteractsWithTable;
 
@@ -18,6 +17,7 @@ trait TestsColumns
 {
     /**
      * @param (Closure(Column): bool)|null $checkColumnUsing
+     * @param array<string, mixed>|object|scalar|null $record
      */
     public function assertTableColumnExists(string $name, ?Closure $checkColumnUsing = null, mixed $record = null): static
     {
@@ -31,7 +31,7 @@ trait TestsColumns
             "Failed asserting that a table column with name [{$name}] exists on the [{$hostClass}] component.",
         );
 
-        if ($record) {
+        if ($record !== null) {
             $recordKey = $this->getTestedTableColumnRecordKey($host, $record);
 
             $column->record($host->getTableRecord($recordKey)
@@ -113,17 +113,15 @@ trait TestsColumns
     }
 
     /**
-     * A record object is keyed by the table host, as the row it renders is; an array
-     * record by its `ArrayRecord` key; anything else is the key it is.
+     * A record object or array is keyed by the table host, as the row it renders is;
+     * anything else is the key it is.
+     *
+     * @param array<string, mixed>|object|scalar|null $record
      */
     private function getTestedTableColumnRecordKey(InteractsWithTable $host, mixed $record): string
     {
-        if (is_object($record)) {
+        if (is_object($record) || is_array($record)) {
             return $host->getTableRecordKey($record);
-        }
-
-        if (is_array($record)) {
-            $record = $record[ArrayRecord::getKeyName()] ?? null;
         }
 
         if (!is_scalar($record)) {

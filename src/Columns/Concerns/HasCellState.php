@@ -6,6 +6,7 @@ namespace Sylament\Tables\Columns\Concerns;
 
 use Closure;
 use Doctrine\Common\Collections\Collection;
+use LogicException;
 use Symfony\Component\PropertyAccess\Exception\AccessException;
 
 use function Sylament\Support\blank;
@@ -24,6 +25,11 @@ trait HasCellState
      * @var array<string, mixed>
      */
     protected array $cachedState = [];
+
+    /**
+     * @internal machinery state
+     */
+    protected bool $isResolvingState = false;
 
     public function getStateUsing(mixed $callback): static
     {
@@ -78,14 +84,29 @@ trait HasCellState
         $recordKey = $this->getRecordKey();
 
         if ($recordKey === null) {
-            return $this->resolveState();
+            return $this->resolveStateOnce();
         }
 
         if (array_key_exists($recordKey, $this->cachedState)) {
             return $this->cachedState[$recordKey];
         }
 
-        return $this->cachedState[$recordKey] = $this->resolveState();
+        return $this->cachedState[$recordKey] = $this->resolveStateOnce();
+    }
+
+    private function resolveStateOnce(): mixed
+    {
+        if ($this->isResolvingState) {
+            throw new LogicException(sprintf('The [%s] column\'s state, default or separator closure takes $state, the value it computes.', $this->getName()));
+        }
+
+        $this->isResolvingState = true;
+
+        try {
+            return $this->resolveState();
+        } finally {
+            $this->isResolvingState = false;
+        }
     }
 
     /**

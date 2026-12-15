@@ -35,9 +35,11 @@ final class ColumnPathResolver
      * mapping crosses nothing, otherwise the field read off the alias every
      * to-one hop is left-joined onto.
      *
+     * @param string $remedy what the refusal of a to-many hop tells the developer to do instead
+     *
      * @throws LogicException when a hop is to-many, which has no single row to order by
      */
-    public static function resolveOrderable(QueryBuilder $query, string $path): string
+    public static function resolveOrderable(QueryBuilder $query, string $path, string $remedy = 'Take over with sortable(query:), or declare an aggregate column.'): string
     {
         $analysed = RelationPathResolver::analyseQueryPath($query, $path);
 
@@ -53,7 +55,7 @@ final class ColumnPathResolver
         }
 
         if ($analysed->hasToManyHop()) {
-            throw new LogicException(sprintf('Cannot sort by [%s]: sorting through a relation supports to-one associations only. Take over with sortable(query:), or declare an aggregate column.', $path));
+            throw new LogicException(sprintf('Cannot sort by [%s]: sorting through a relation supports to-one associations only. %s', $path, $remedy));
         }
 
         return RelationJoiner::ensureJoined($query, $rootAlias, $analysed->hops) . ".{$analysed->fieldPath}";

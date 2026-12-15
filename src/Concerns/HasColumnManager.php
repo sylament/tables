@@ -39,7 +39,8 @@ trait HasColumnManager
 
     /**
      * Seeds the applied state from the session, or from the definition where
-     * the session carries nothing usable, and hands the draft the same value.
+     * the session carries nothing usable or the table does not persist its
+     * columns, and hands the draft the same value.
      *
      * Priority 4 puts it below the persisted-state read at 10 and the filters
      * mount at 20, and above the filters hook at 0; the slot at 5 is the sort
@@ -52,7 +53,11 @@ trait HasColumnManager
             return;
         }
 
-        $this->setTableColumns(self::normalizeTableColumnState($this->readTableSessionState('columns')) ?? $this->getDefaultTableColumnState());
+        $stored = $this->getTable()->persistsColumnsInSession()
+            ? self::normalizeTableColumnState($this->readTableSessionState('columns'))
+            : null;
+
+        $this->setTableColumns($stored ?? $this->getDefaultTableColumnState());
         $this->syncTableColumnState();
         $this->tableDeferredColumns = $this->tableColumns;
         $this->persistTableColumns();

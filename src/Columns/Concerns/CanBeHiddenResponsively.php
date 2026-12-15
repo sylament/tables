@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Sylament\Tables\Columns\Concerns;
 
 use Closure;
+use InvalidArgumentException;
 
 trait CanBeHiddenResponsively
 {
@@ -28,11 +29,20 @@ trait CanBeHiddenResponsively
 
     public function getHiddenFrom(): ?string
     {
-        return $this->evaluate($this->hiddenFrom);
+        return $this->validateBreakpoint($this->evaluate($this->hiddenFrom));
     }
 
     public function getVisibleFrom(): ?string
     {
-        return $this->evaluate($this->visibleFrom);
+        return $this->validateBreakpoint($this->evaluate($this->visibleFrom));
+    }
+
+    private function validateBreakpoint(?string $breakpoint): ?string
+    {
+        if ($breakpoint !== null && !in_array($breakpoint, ['sm', 'md', 'lg', 'xl', '2xl'], true)) {
+            throw new InvalidArgumentException(sprintf('The [%s] column cannot be hidden or shown from [%s]: use sm, md, lg, xl or 2xl.', $this->getName(), $breakpoint));
+        }
+
+        return $breakpoint;
     }
 }

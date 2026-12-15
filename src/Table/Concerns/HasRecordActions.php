@@ -27,7 +27,11 @@ trait HasRecordActions
      */
     public function recordActions(array|ActionGroup $actions, RecordActionsPosition|Closure|null $position = null): static
     {
+        $existingActions = $this->getFlatRecordActions();
         $this->recordActions = [];
+
+        $this->removeCachedActions($existingActions);
+
         $this->pushRecordActions($actions);
 
         if ($position !== null) {
@@ -76,7 +80,7 @@ trait HasRecordActions
 
         return array_map(
             static fn(Action|ActionGroup $action): Action|ActionGroup => $action instanceof ActionGroup
-                ? $action->defaultDropdownPlacement($defaultGroupDropdownPlacement)
+                ? $action->defaultDropdownPlacement($defaultGroupDropdownPlacement)->defaultDropdownTeleport(true)
                 : $action,
             $this->recordActions,
         );

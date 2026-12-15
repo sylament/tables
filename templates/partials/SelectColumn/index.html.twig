@@ -22,7 +22,7 @@
     {% block select_column_control %}
         <twig:SylamentSupport:InputWrapper :disabled="isDisabled" :valid="error is null">
             <select {{ sy_attrs({
-                class: 'sy-fo-select',
+                class: 'sy-select-input',
                 'aria-label': ariaLabel,
                 'aria-invalid': error is not null ? true : null,
                 disabled: isDisabled,

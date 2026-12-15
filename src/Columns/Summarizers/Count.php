@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sylament\Tables\Columns\Summarizers;
 
+use Closure;
 use Doctrine\ORM\QueryBuilder;
 use LogicException;
 use Sylament\Tables\Columns\Summarizers\Concerns\HasSelectAlias;
@@ -43,7 +44,7 @@ class Count extends Summarizer implements Contracts\HasSelectAlias
      */
     public function getSelectStatements(string $column): array
     {
-        return $this->hasIcons ? [] : [$this->getSelectAlias() => "COUNT({$column})"];
+        return $this->hasIcons || $this->using instanceof Closure ? [] : [$this->getSelectAlias() => "COUNT({$column})"];
     }
 
     public function icons(bool $condition = true): static

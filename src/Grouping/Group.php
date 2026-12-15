@@ -6,6 +6,7 @@ namespace Sylament\Tables\Grouping;
 
 use BackedEnum;
 use Closure;
+use DateMalformedStringException;
 use DateTimeImmutable;
 use DateTimeInterface;
 use Doctrine\Common\Collections\Collection;
@@ -41,6 +42,8 @@ class Group extends Component
 {
     use BelongsToTable;
     use CanAccessProperties;
+
+    private const string TO_MANY_REMEDY = 'Key the groups with getKeyFromRecordUsing() and scopeQueryByKeyUsing(), and order them with orderQueryUsing().';
 
     protected ?Closure $getDescriptionFromRecordUsing = null;
 
@@ -249,28 +252,46 @@ class Group extends Component
     /**
      * The printable identity of the group a record belongs to, or null where the
      * value cannot name one. A backed enum answers its backing value; under
-     * `date()` a date answers its day and everything else answers null, since a
-     * `date()` group is declared over a mapped date field; a datetime outside
-     * `date()` answers the instant as `Y-m-d H:i:s`, so such a column groups per
+     * `date()` a date answers its day, a string a key closure returns is parsed
+     * as one and a string no closure returned answers null, since a `date()`
+     * group is declared over a mapped date field; a datetime outside `date()`
+     * answers the instant as `Y-m-d H:i:s`, so such a column groups per
      * timestamp; and anything neither scalar nor `Stringable` — a collection, an
      * array, a pure enum — answers null rather than failing, which is what lets
      * one reader key both lanes.
      *
      * @param object|array<string, mixed> $record
+     *
+     * @throws LogicException under `date()` when a key closure returns a string that is no date
      */
     public function getStringKey(object|array $record): ?string
     {
-        $key = $this->getKey($record);
+        return $this->toGroupKey($this->getKey($record), $this->getKeyFromRecordUsing instanceof Closure);
+    }
 
-        if ($key instanceof BackedEnum) {
-            $key = $key->value;
+    /**
+     * Refuses a key closure's group whose default scope cannot find its records:
+     * with no `scopeQueryByKeyUsing()`, the scope binds the key against the
+     * grouped column, so a key that is not the column's value narrows the
+     * summary and the selection to other rows or none. The check reads one
+     * record, so a key that merges records is caught only where the record
+     * checked happens to differ.
+     *
+     * @internal Called by the table host where it runs the default scope
+     *
+     * @param object|array<string, mixed> $record a record of the group the key names
+     *
+     * @throws LogicException when the key differs from the column's value for the record
+     */
+    public function assertDefaultScopeFinds(object|array $record, ?string $key): void
+    {
+        if (!$this->getKeyFromRecordUsing instanceof Closure || $this->scopeQueryByKeyUsing instanceof Closure) {
+            return;
         }
 
-        if ($this->isDate()) {
-            return $key instanceof DateTimeInterface ? $key->format('Y-m-d') : null;
+        if ($this->toGroupKey($this->readColumn($record), false) !== $key) {
+            throw new LogicException(sprintf("The group [%s] keys its records by a closure, and the key [%s] is not the value of [%s]: add scopeQueryByKeyUsing() so the group's summary and selection can find its records.", $this->getId(), $key ?? '', $this->getColumn()));
         }
-
-        return $this->toStringKey($key);
     }
 
     /**
@@ -330,7 +351,7 @@ class Group extends Component
             ]), $query);
         }
 
-        return $query->addOrderBy(ColumnPathResolver::resolveOrderable($query, $this->getColumn()), SortDirections::from($direction));
+        return $query->addOrderBy(ColumnPathResolver::resolveOrderable($query, $this->getColumn(), remedy: self::TO_MANY_REMEDY), SortDirections::from($direction));
     }
 
     /**
@@ -345,7 +366,11 @@ class Group extends Component
             ]), $query);
         }
 
-        return $this->scopeQueryByKey($query, $this->getStringKey($record));
+        $key = $this->getStringKey($record);
+
+        $this->assertDefaultScopeFinds($record, $key);
+
+        return $this->scopeQueryByKey($query, $key);
     }
 
     /**
@@ -368,7 +393,7 @@ class Group extends Component
             ]), $query);
         }
 
-        $path = ColumnPathResolver::resolveOrderable($query, $column);
+        $path = ColumnPathResolver::resolveOrderable($query, $column, remedy: self::TO_MANY_REMEDY);
 
         if (blank($key)) {
             return $query->andWhere("{$path} IS NULL");
@@ -431,6 +456,10 @@ class Group extends Component
         }
 
         if ($this->isDate()) {
+            if (is_string($title) && mb_trim($title) !== '' && $this->getTitleFromRecordUsing instanceof Closure) {
+                $title = $this->parseClosureDate($title);
+            }
+
             return $title instanceof DateTimeInterface
                 ? $title->format($this->getTable()->getDefaultDateDisplayFormat())
                 : null;
@@ -525,6 +554,37 @@ class Group extends Component
     private function mintParameter(QueryBuilder $query, int $offset = 0): string
     {
         return 'sylament_group_' . (count($query->getParameters()) + $offset);
+    }
+
+    /**
+     * The group key of a raw value: a backed enum by its backing value, then under
+     * `date()` a date by its day, and a string only where a closure returned it,
+     * parsed the way Filament parses whatever it finds there.
+     */
+    private function toGroupKey(mixed $key, bool $isFromClosure): ?string
+    {
+        if ($key instanceof BackedEnum) {
+            $key = $key->value;
+        }
+
+        if (!$this->isDate()) {
+            return $this->toStringKey($key);
+        }
+
+        if ($isFromClosure && is_string($key) && mb_trim($key) !== '') {
+            $key = $this->parseClosureDate($key);
+        }
+
+        return $key instanceof DateTimeInterface ? $key->format('Y-m-d') : null;
+    }
+
+    private function parseClosureDate(string $value): DateTimeImmutable
+    {
+        try {
+            return new DateTimeImmutable($value);
+        } catch (DateMalformedStringException $dateMalformedStringException) {
+            throw new LogicException(sprintf('The date group [%s] got [%s] from a closure, which is no date.', $this->getId(), $value), previous: $dateMalformedStringException);
+        }
     }
 
     /**

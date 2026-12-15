@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Sylament\Tables\Columns\Summarizers;
 
+use Closure;
 use Doctrine\ORM\QueryBuilder;
 use Sylament\Tables\Columns\Summarizers\Concerns\HasSelectAlias;
 use Sylament\Tables\Query\SummaryQuery;
@@ -32,6 +33,10 @@ class Average extends Summarizer implements Contracts\HasSelectAlias
      */
     public function getSelectStatements(string $column): array
     {
+        if ($this->using instanceof Closure) {
+            return [];
+        }
+
         return [$this->getSelectAlias() => "AVG({$column})"];
     }
 

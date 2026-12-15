@@ -23,13 +23,13 @@
 })) }}>
     {% block toggle_column_control %}
         <label {{ sy_attrs({
-            class: ['sy-fo-toggle', offColorAttrs.class],
+            class: ['sy-toggle', offColorAttrs.class],
             style: offColorAttrs.style,
         }) }}>
             <input {{ sy_attrs({
                 type: 'checkbox',
                 role: 'switch',
-                class: 'sy-fo-toggle-input',
+                class: 'sy-toggle-input',
                 'aria-label': ariaLabel,
                 'aria-invalid': error is not null ? true : null,
                 checked: state == '1',
@@ -37,16 +37,16 @@
             }, stimulus_action('sylament--tables--editable-cell', 'commit', 'change')) }}>
 
             <span {{ sy_attrs({
-                class: ['sy-fo-toggle-track', onColorAttrs.class],
+                class: ['sy-toggle-track', onColorAttrs.class],
                 style: onColorAttrs.style,
             }) }}>
-                <span class="sy-fo-toggle-thumb">
+                <span class="sy-toggle-thumb">
                     {% if component.hasOffIcon %}
-                        <span class="sy-fo-toggle-icon-off"><twig:SylamentSupport:Icon :icon="component.getOffIcon" size="xs" /></span>
+                        <span class="sy-toggle-icon-off"><twig:SylamentSupport:Icon :icon="component.getOffIcon" size="xs" /></span>
                     {% endif %}
 
                     {% if component.hasOnIcon %}
-                        <span class="sy-fo-toggle-icon-on"><twig:SylamentSupport:Icon :icon="component.getOnIcon" size="xs" /></span>
+                        <span class="sy-toggle-icon-on"><twig:SylamentSupport:Icon :icon="component.getOnIcon" size="xs" /></span>
                     {% endif %}
                 </span>
             </span>

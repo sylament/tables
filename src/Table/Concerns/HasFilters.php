@@ -80,6 +80,13 @@ trait HasFilters
      */
     public function pushFilters(array $filters): static
     {
+        $names = array_map(static fn(BaseFilter $filter): string => $filter->getName(), $filters);
+        $duplicates = array_keys(array_filter(array_count_values($names), static fn(int $count): bool => $count > 1));
+
+        if ($duplicates !== []) {
+            throw new LogicException(sprintf('The table lists more than one filter named [%s].', implode('], [', $duplicates)));
+        }
+
         foreach ($filters as $filter) {
             $filter->table($this);
 
