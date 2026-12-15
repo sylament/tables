@@ -6,7 +6,8 @@ namespace Sylament\Tables\Concerns;
 
 use Doctrine\ORM\Query;
 use Doctrine\ORM\QueryBuilder;
-use Doctrine\ORM\Tools\Pagination\Paginator as DoctrinePaginator;
+use Doctrine\ORM\Tools\Pagination\OffsetPaginator;
+use Doctrine\ORM\Tools\Pagination\Window;
 use LogicException;
 use Sylament\Support\Pagination\Paginator;
 use Sylament\Tables\Enums\PaginationMode;
@@ -60,7 +61,7 @@ trait CanPaginateRecords
      * property accessor, so `gotoTablePage()`'s clamp never sees it. Ceilinged
      * at the last page whose offset is still an integer, because that same
      * seeding accepts `PHP_INT_MAX` and the multiplication below it overflows
-     * to a float that `setFirstResult()` refuses.
+     * to a float that the window read's `int` offset refuses.
      */
     public function getTablePage(): int
     {
@@ -151,13 +152,18 @@ trait CanPaginateRecords
 
         $this->assertTableQueryCarriesNoOutputWalker($query, $this->getCompositeTableRecordClass($query));
 
-        return new Paginator($this->keyTableRecords($records), new DoctrinePaginator($query->getQuery(), JoinCardinality::joinsCollection($query))->count(), $page, $recordsPerPage);
+        return new Paginator($this->keyTableRecords($records), new OffsetPaginator(fetchJoinCollection: JoinCardinality::joinsCollection($query))->getTotalCount($query), $page, $recordsPerPage);
     }
 
     /**
      * One window of the query's records, and the one place that decides how it
      * is read: a keyed root whose query joins a collection pages through the
-     * two-step read, everything else through Doctrine's own paginator.
+     * two-step read, everything else through Doctrine's `OffsetPaginator`.
+     *
+     * An offset below zero or a size below one, which only a declared page
+     * option below one produces, is clamped into a window Doctrine's `Window`
+     * accepts, so that support's carrier, not `Window`, refuses the option by
+     * name.
      *
      * `CanSummarizeRecords::readTableRecordAtOffset()` reads its window of one
      * from here, so the decision is written once.
@@ -175,20 +181,19 @@ trait CanPaginateRecords
             return FetchJoinPageQuery::read($query, $keyedRecordClass, $firstResult, $maxResults);
         }
 
-        $query->setFirstResult($firstResult);
-        $query->setMaxResults($maxResults);
+        /** @var array<array-key, object|array<string, mixed>> $records */
+        $records = new OffsetPaginator(fetchJoinCollection: $joinsCollection)
+            ->paginate($query, new Window(max(0, $firstResult), max(1, $maxResults)))
+            ->getItems();
 
-        /** @var list<object|array<string, mixed>> $records */
-        $records = iterator_to_array(new DoctrinePaginator($query->getQuery(), $joinsCollection)->getIterator(), preserve_keys: false);
-
-        return $records;
+        return array_values($records);
     }
 
     /**
      * The record class when Doctrine's pagination walkers cannot resolve its
      * rows through one identifier column — two or more identifier fields, or a
      * single one that is an association — and null on every other table, which
-     * pages through Doctrine's paginator.
+     * pages through Doctrine's `OffsetPaginator`.
      *
      * @return class-string|null
      */

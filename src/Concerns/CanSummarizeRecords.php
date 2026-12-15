@@ -224,13 +224,13 @@ trait CanSummarizeRecords
      * so a page that claims a successor can still be followed by nothing.
      *
      * The window is taken the same way a whole page is — `paginateTableQuery()`'s
-     * own read, over a page of one — on a clone, because that read windows the
-     * builder it is handed.
+     * own read, over a page of one, which windows a clone of the query and never
+     * the builder, so the builder is handed over as it is.
      *
      * @return object|array<string, mixed>|null
      */
     private function readTableRecordAtOffset(QueryBuilder $query, int $offset): object|array|null
     {
-        return $this->readTableRecordWindow(clone $query, $offset, 1)[0] ?? null;
+        return $this->readTableRecordWindow($query, $offset, 1)[0] ?? null;
     }
 }

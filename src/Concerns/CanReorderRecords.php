@@ -105,7 +105,7 @@ trait CanReorderRecords
     }
 
     /**
-     * Swaps the record with its neighbour above or below in the listed order
+     * Swaps the record with its neighbor above or below in the listed order
      * and writes the whole order through {@see reorderTable()}. The key is only
      * compared against the listed records' own keys, so the order written is
      * the server's; an unknown key, a direction other than `up` or `down`, a

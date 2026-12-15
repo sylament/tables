@@ -51,15 +51,15 @@
                 {% set columnHasSummary = (pageQuery is not null and column.hasSummary(pageQuery)) or column.hasSummary(allQuery) %}
                 {% set isFirstHeadingCell = loop.first and not extraHeadingColumn %}
                 {% set hasColumnLabel = not placeholderColumns or columnHasSummary %}
-                {% set isLabelledCell = isFirstHeadingCell or hasColumnLabel %}
+                {% set isLabeledCell = isFirstHeadingCell or hasColumnLabel %}
                 {% set columnHiddenFrom = column.getHiddenFrom %}
                 {% set columnVisibleFrom = column.getVisibleFrom %}
 
                 {% if placeholderColumns or columnHasSummary %}
-                    {# Only a labelled cell becomes a column header; an empty placeholder stays
+                    {# Only a labeled cell becomes a column header; an empty placeholder stays
                        a `<td>`, so a screen reader announces no blank column header. #}
-                    <{{ isLabelledCell ? 'th' : 'td' }} {{ sy_attrs({
-                        scope: isLabelledCell ? 'col' : null,
+                    <{{ isLabeledCell ? 'th' : 'td' }} {{ sy_attrs({
+                        scope: isLabeledCell ? 'col' : null,
                         class: sy_classes('sy-ta-cell sy-ta-summary-header-cell', isFirstHeadingCell
                             ? 'sy-align-start'
                             : (hasColumnLabel ? (column.getAlignmentClass ?? 'sy-align-start') : null), [
@@ -72,7 +72,7 @@
                         {%- elseif hasColumnLabel -%}
                             {{ column.getLabel }}
                         {%- endif -%}
-                    </{{ isLabelledCell ? 'th' : 'td' }}>
+                    </{{ isLabeledCell ? 'th' : 'td' }}>
                 {% endif %}
             {% endfor %}
 

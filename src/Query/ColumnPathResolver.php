@@ -41,23 +41,23 @@ final class ColumnPathResolver
      */
     public static function resolveOrderable(QueryBuilder $query, string $path, string $remedy = 'Take over with sortable(query:), or declare an aggregate column.'): string
     {
-        $analysed = RelationPathResolver::analyseQueryPath($query, $path);
+        $analyzed = RelationPathResolver::analyzeQueryPath($query, $path);
 
-        if (!$analysed instanceof ResolvedRelationPath) {
+        if (!$analyzed instanceof ResolvedRelationPath) {
             return self::resolve($query, $path);
         }
 
         $rootAlias = $query->getRootAliases()[0]
             ?? throw new LogicException('The table query has no root alias to resolve column paths against.');
 
-        if (!$analysed->isRelationPath()) {
-            return "{$rootAlias}.{$analysed->fieldPath}";
+        if (!$analyzed->isRelationPath()) {
+            return "{$rootAlias}.{$analyzed->fieldPath}";
         }
 
-        if ($analysed->hasToManyHop()) {
+        if ($analyzed->hasToManyHop()) {
             throw new LogicException(sprintf('Cannot sort by [%s]: sorting through a relation supports to-one associations only. %s', $path, $remedy));
         }
 
-        return RelationJoiner::ensureJoined($query, $rootAlias, $analysed->hops) . ".{$analysed->fieldPath}";
+        return RelationJoiner::ensureJoined($query, $rootAlias, $analyzed->hops) . ".{$analyzed->fieldPath}";
     }
 }

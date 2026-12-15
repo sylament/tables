@@ -31,7 +31,7 @@
 {% set hasOwnHeadingCell = extraHeadingColumn or groupsOnly %}
 
 {# The heading cell spans from the first column to the first summarized one, so
-   the span is pre-initialised rather than only defined in the branch that
+   the span is pre-initialized rather than only defined in the branch that
    widens it — vendor leans on PHP's short-circuit where Twig would throw. #}
 {% set headingColumnSpan = 1 %}
 {% set headingSpanClosed = hasOwnHeadingCell %}

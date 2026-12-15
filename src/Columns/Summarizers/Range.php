@@ -165,7 +165,7 @@ class Range extends Summarizer
     }
 
     /**
-     * A numeric end normalised as every other numeric figure is, anything else — a
+     * A numeric end normalized as every other numeric figure is, anything else — a
      * title, a driver's own date string — left as the driver handed it over.
      */
     private function toRangeValue(mixed $value): mixed

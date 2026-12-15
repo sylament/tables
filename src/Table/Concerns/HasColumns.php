@@ -83,7 +83,7 @@ trait HasColumns
 
     /**
      * The columns the table renders — the developer's visibility first, the
-     * user's manager choice second. Memoised: every render walks it three
+     * user's manager choice second. Memoized: every render walks it three
      * times and the toggle half hops through the host.
      *
      * @return array<string, Column>

@@ -295,7 +295,7 @@ class Group extends Component
     }
 
     /**
-     * The heading of a record's group. Memoised by string key, since a page
+     * The heading of a record's group. Memoized by string key, since a page
      * renders one title per group and the read behind it can be a relation hop —
      * but never under a title closure, which is free to answer per record.
      *
@@ -379,7 +379,7 @@ class Group extends Component
      * left join a relation path mints also admits the rows with no related row
      * at all; and a `date()` group becomes a half-open day range bound with the
      * resolved field's own DBAL type, since an untyped datetime literal compares
-     * as text against a `date` column and answers the neighbouring day.
+     * as text against a `date` column and answers the neighboring day.
      */
     public function scopeQueryByKey(QueryBuilder $query, ?string $key): QueryBuilder
     {
@@ -528,8 +528,8 @@ class Group extends Component
      */
     private function resolveFieldType(QueryBuilder $query, string $column): ?string
     {
-        $analysed = RelationPathResolver::tryAnalyseQueryPath($query, $column);
-        $lastHop = $analysed instanceof ResolvedRelationPath ? array_last($analysed->hops) : null;
+        $analyzed = RelationPathResolver::tryAnalyzeQueryPath($query, $column);
+        $lastHop = $analyzed instanceof ResolvedRelationPath ? array_last($analyzed->hops) : null;
 
         $owningClass = $lastHop instanceof Hop
             ? $lastHop->targetClass
@@ -539,7 +539,7 @@ class Group extends Component
             return null;
         }
 
-        $field = $analysed instanceof ResolvedRelationPath ? $analysed->fieldPath : $column;
+        $field = $analyzed instanceof ResolvedRelationPath ? $analyzed->fieldPath : $column;
 
         return $query->getEntityManager()->getClassMetadata($owningClass)->getTypeOfField($field);
     }

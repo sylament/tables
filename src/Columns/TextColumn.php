@@ -186,7 +186,7 @@ class TextColumn extends Column
      * The cell's values, paired with the content each renders. A limited list is sliced
      * first — unless the client can expand it in place, which needs every value in the
      * markup — and what survives collapses to one comma-joined entry unless the values
-     * are badges or the list breaks onto its own lines, so a colour closure on a
+     * are badges or the list breaks onto its own lines, so a color closure on a
      * collapsed cell sees the joined string rather than an item.
      *
      * @return array<int, array{state: mixed, content: string|Markup|null}>

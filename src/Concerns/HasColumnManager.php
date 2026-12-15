@@ -18,7 +18,7 @@ trait HasColumnManager
     public const string TABLE_COLUMN_MANAGER_COLUMN_TYPE = 'column';
 
     /**
-     * The stored shape's forward slot: never produced here, honoured on read so
+     * The stored shape's forward slot: never produced here, honored on read so
      * a state a later version writes still loads.
      */
     public const string TABLE_COLUMN_MANAGER_GROUP_TYPE = 'group';
@@ -178,7 +178,7 @@ trait HasColumnManager
     }
 
     /**
-     * Replaces the applied column set, dropping everything memoised from the
+     * Replaces the applied column set, dropping everything memoized from the
      * old one: this trait's per-name toggle map and the table's visible set.
      *
      * @param list<array{type: string, name: string, isToggled: bool, isToggledHiddenByDefault: bool|null}> $tableColumns
@@ -247,7 +247,7 @@ trait HasColumnManager
     }
 
     /**
-     * Reads the default state first, so the declared order is memoised before
+     * Reads the default state first, so the declared order is memoized before
      * the table is re-columned in the stored one and a later reset can still
      * restore it.
      */
@@ -312,7 +312,7 @@ trait HasColumnManager
     }
 
     /**
-     * Filament's own test, parameterised over a state rather than reading the
+     * Filament's own test, parameterized over a state rather than reading the
      * applied one: the stored order compared against the declared order over the
      * columns both know.
      *

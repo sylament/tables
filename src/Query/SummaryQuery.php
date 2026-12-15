@@ -77,17 +77,17 @@ final class SummaryQuery
         $rootAlias = $query->getRootAliases()[0]
             ?? throw new LogicException(sprintf('Cannot summarize [%s]: the table query has no root alias to resolve it against.', $name));
 
-        $analysed = RelationPathResolver::tryAnalyseQueryPath($query, $name);
+        $analyzed = RelationPathResolver::tryAnalyzeQueryPath($query, $name);
 
-        if (!$analysed instanceof ResolvedRelationPath || !$analysed->isRelationPath()) {
+        if (!$analyzed instanceof ResolvedRelationPath || !$analyzed->isRelationPath()) {
             return "{$rootAlias}.{$name}";
         }
 
-        if ($analysed->hasToManyHop()) {
+        if ($analyzed->hasToManyHop()) {
             throw new LogicException(sprintf('Cannot summarize [%s]: summarizing through a relation supports to-one associations only. Declare an aggregate column, or take over with Summarizer::using().', $name));
         }
 
-        return RelationJoiner::ensureJoined($query, $rootAlias, $analysed->hops) . ".{$analysed->fieldPath}";
+        return RelationJoiner::ensureJoined($query, $rootAlias, $analyzed->hops) . ".{$analyzed->fieldPath}";
     }
 
     /**

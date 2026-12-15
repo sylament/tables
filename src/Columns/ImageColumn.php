@@ -111,7 +111,7 @@ class ImageColumn extends Column
     }
 
     /**
-     * Memoised per resolved name, not per instance: `disk()` may name a closure, so the same
+     * Memoized per resolved name, not per instance: `disk()` may name a closure, so the same
      * column can answer for two storages over its lifetime.
      */
     public function getDisk(): FilesystemOperator

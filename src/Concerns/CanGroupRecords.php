@@ -69,7 +69,7 @@ trait CanGroupRecords
      * The seed follows the heal, and only into a blank property: a selectable
      * default has to reach the property for the selector to show it and offer
      * "no grouping" beside it. Filament seeds it unconditionally, discarding a
-     * bookmarked `?grouping=`; every neighbouring seed in that method guards on
+     * bookmarked `?grouping=`; every neighboring seed in that method guards on
      * blank and this one does not.
      */
     #[PostMount(priority: 2)]
@@ -193,7 +193,7 @@ trait CanGroupRecords
      * The key type is `getTableRecords()`'s and for its reason: PHP coerces a
      * numeric-string record key to an int.
      *
-     * Memoised, because on a summarized table the map costs the trailing probe's
+     * Memoized, because on a summarized table the map costs the trailing probe's
      * statement and it has two readers by design — the group header rows and the
      * trailing summary row — either of which a template may read per record.
      *

@@ -6,7 +6,7 @@ namespace Sylament\Tables\Concerns;
 
 use Closure;
 use Doctrine\ORM\QueryBuilder;
-use Doctrine\ORM\Tools\Pagination\Paginator as DoctrinePaginator;
+use Doctrine\ORM\Tools\Pagination\OffsetPaginator;
 use LogicException;
 use ReflectionMethod;
 use Stringable;
@@ -106,7 +106,7 @@ trait HasTable
     /**
      * Never call this from a `LiveProp` modifier: it reads the table, and a
      * table built during hydration resolves against a request the panel
-     * attribute has not been stamped onto yet, then memoises that answer.
+     * attribute has not been stamped onto yet, then memoizes that answer.
      */
     public function getIdentifiedTableQueryStringPropertyNameFor(string $property): string
     {
@@ -266,7 +266,7 @@ trait HasTable
             if ($query instanceof QueryBuilder) {
                 $this->assertTableQueryCarriesNoOutputWalker($query, $this->getCompositeTableRecordClass($query));
 
-                return new DoctrinePaginator($query->getQuery(), JoinCardinality::joinsCollection($query))->count();
+                return new OffsetPaginator(fetchJoinCollection: JoinCardinality::joinsCollection($query))->getTotalCount($query);
             }
         }
 

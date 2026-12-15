@@ -23,8 +23,8 @@ class ColorColumn extends Column
     protected string $template = '@SylamentTables/partials/ColorColumn/index.html.twig';
 
     /**
-     * The cell's swatches, one entry per state value: the sanitized CSS colour the
-     * swatch paints and names itself with — null for a value no CSS colour syntax
+     * The cell's swatches, one entry per state value: the sanitized CSS color the
+     * swatch paints and names itself with — null for a value no CSS color syntax
      * admits — the copy control's three values when the item is copyable, the
      * per-item link where the column's `url()` reads the state, and the raw value
      * the per-item tooltip closure was handed.

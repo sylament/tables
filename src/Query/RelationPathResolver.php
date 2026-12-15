@@ -21,7 +21,7 @@ final class RelationPathResolver
      *
      * @throws LogicException when the path ends in an association rather than a field
      */
-    public static function analyseQueryPath(QueryBuilder $query, string $path): ?ResolvedRelationPath
+    public static function analyzeQueryPath(QueryBuilder $query, string $path): ?ResolvedRelationPath
     {
         $rootClass = self::queryRootClass($query, $path);
 
@@ -29,16 +29,16 @@ final class RelationPathResolver
             return null;
         }
 
-        return self::analyse($query->getEntityManager(), $rootClass, $path);
+        return self::analyze($query->getEntityManager(), $rootClass, $path);
     }
 
     /**
-     * {@see analyseQueryPath()} for a caller that reads the hops and never the
+     * {@see analyzeQueryPath()} for a caller that reads the hops and never the
      * field at the end: a path ending in an association answers null here
      * instead of throwing, because such a caller never consumes the segment
      * that would have been wrong.
      */
-    public static function tryAnalyseQueryPath(QueryBuilder $query, string $path): ?ResolvedRelationPath
+    public static function tryAnalyzeQueryPath(QueryBuilder $query, string $path): ?ResolvedRelationPath
     {
         $rootClass = self::queryRootClass($query, $path);
 
@@ -57,7 +57,7 @@ final class RelationPathResolver
      *
      * @throws LogicException when the path ends in an association rather than a field
      */
-    public static function analyse(EntityManagerInterface $entityManager, string $rootClass, string $path): ?ResolvedRelationPath
+    public static function analyze(EntityManagerInterface $entityManager, string $rootClass, string $path): ?ResolvedRelationPath
     {
         [$resolved, $endsInAssociation] = self::walk($entityManager, $rootClass, $path);
 

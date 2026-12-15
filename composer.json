@@ -19,7 +19,7 @@
         "ext-mbstring": "*",
         "doctrine/collections": "^2.2 || ^3.1",
         "doctrine/dbal": "^4.6",
-        "doctrine/orm": "^3.7",
+        "doctrine/orm": "^3.8",
         "doctrine/persistence": "^3.3.1 || ^4",
         "league/flysystem": "^3",
         "psr/log": "^1 || ^2 || ^3",

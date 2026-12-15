@@ -38,19 +38,19 @@ final class SearchConstraint
      */
     public static function forColumn(QueryBuilder $query, string $column, string $search, ?bool $forceCaseInsensitive): string|Comparison
     {
-        $analysed = RelationPathResolver::analyseQueryPath($query, $column);
+        $analyzed = RelationPathResolver::analyzeQueryPath($query, $column);
 
-        if ($analysed instanceof ResolvedRelationPath && $analysed->isRelationPath()) {
-            return RelationConstraint::existsLike($query, $analysed, $search, $forceCaseInsensitive);
+        if ($analyzed instanceof ResolvedRelationPath && $analyzed->isRelationPath()) {
+            return RelationConstraint::existsLike($query, $analyzed, $search, $forceCaseInsensitive);
         }
 
-        if (!$analysed instanceof ResolvedRelationPath) {
+        if (!$analyzed instanceof ResolvedRelationPath) {
             self::refuseFetchJoinedCollectionHead($query, $column);
         }
 
         $path = match (true) {
-            !$analysed instanceof ResolvedRelationPath => ColumnPathResolver::resolve($query, $column),
-            default => ($query->getRootAliases()[0] ?? throw new LogicException('The query has no root alias to resolve a searchable path against.')) . ".{$analysed->fieldPath}",
+            !$analyzed instanceof ResolvedRelationPath => ColumnPathResolver::resolve($query, $column),
+            default => ($query->getRootAliases()[0] ?? throw new LogicException('The query has no root alias to resolve a searchable path against.')) . ".{$analyzed->fieldPath}",
         };
 
         return self::like($query, $path, $search, $forceCaseInsensitive);

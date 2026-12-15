@@ -38,12 +38,12 @@ class MakeColumnCommand extends MakeViewComponentCommand
 
     protected function getClassStubPath(): string
     {
-        return __DIR__ . '/Column.stub';
+        return dirname(__DIR__, 2) . '/stubs/Column.stub';
     }
 
     protected function getTemplateStubPath(): string
     {
-        return __DIR__ . '/ColumnTemplate.stub';
+        return dirname(__DIR__, 2) . '/stubs/ColumnTemplate.stub';
     }
 
     protected function getNextSteps(string $class, string $template): array

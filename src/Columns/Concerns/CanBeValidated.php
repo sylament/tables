@@ -76,7 +76,7 @@ trait CanBeValidated
     }
 
     /**
-     * Message options per constraint class, normalised: a string value becomes the
+     * Message options per constraint class, normalized: a string value becomes the
      * constraint's `message` option. A value resolving to '' is dropped so the
      * constraint keeps its own default.
      *

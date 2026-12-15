@@ -22,9 +22,9 @@ final class RelationJoiner
      */
     public static function fetchJoinPath(QueryBuilder $query, string $path): QueryBuilder
     {
-        $analysed = RelationPathResolver::tryAnalyseQueryPath($query, $path);
+        $analyzed = RelationPathResolver::tryAnalyzeQueryPath($query, $path);
 
-        if (!$analysed instanceof ResolvedRelationPath || !$analysed->isRelationPath() || $analysed->hasToManyHop()) {
+        if (!$analyzed instanceof ResolvedRelationPath || !$analyzed->isRelationPath() || $analyzed->hasToManyHop()) {
             return $query;
         }
 
@@ -34,7 +34,7 @@ final class RelationJoiner
             return $query;
         }
 
-        foreach ($analysed->hops as $hop) {
+        foreach ($analyzed->hops as $hop) {
             $parentAlias = self::ensureJoined($query, $parentAlias, [$hop]);
 
             if (!in_array($parentAlias, self::selectedAliases($query), true)) {

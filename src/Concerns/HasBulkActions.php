@@ -427,10 +427,10 @@ trait HasBulkActions
     }
 
     /**
-     * Whether the client's tracking flag is honoured. The flag is untrusted like
+     * Whether the client's tracking flag is honored. The flag is untrusted like
      * the two bags, and it is the only one whose forgery *widens* the reach — an
      * inverted selection with an empty exclusion bag means every row — so the
-     * gate the client renders its own checkbox behaviour from is re-derived
+     * gate the client renders its own checkbox behavior from is re-derived
      * here: a table that cannot track deselections at all, and a query-lane
      * table that confines selection to the current page, resolve a forged flag
      * as no tracking rather than as the whole set. A `records()` table is

@@ -14,7 +14,7 @@ final class JoinCardinality
 {
     /**
      * Whether any join on the builder can fetch a collection, which is what
-     * Doctrine's `Tools\Pagination\Paginator` needs `$fetchJoinCollection` for:
+     * Doctrine's `Tools\Pagination\OffsetPaginator` needs `$fetchJoinCollection` for:
      * a to-one join multiplies no rows, so paging it as rows is already correct.
      * True for a collection-valued association, and true for anything the
      * mapping cannot classify — an arbitrary-class join, a join off an alias

@@ -244,7 +244,7 @@ class IconColumn extends Column
     }
 
     /**
-     * The cell's icons, one entry per state value: the icon, its colour and size,
+     * The cell's icons, one entry per state value: the icon, its color and size,
      * the screen-reader text alternative that names it, and the raw value the
      * per-item url and tooltip closures were handed. An entry whose icon resolves
      * blank carries nothing but its state — the template skips it whole.
