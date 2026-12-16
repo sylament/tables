@@ -184,7 +184,9 @@ trait CanGroupRecords
      * empty when the table is not grouped — so the partial reads one entry per
      * row rather than tracking a previous record across its loop. The break is
      * on the *title*, string-cast, which is Filament's own test: two keys that
-     * read the same are one heading.
+     * read the same are one heading. A group's description sits at its first
+     * record only, and is null everywhere under `groupsOnly()`, where no heading
+     * shows it.
      *
      * The page's final record has no next row to break against, so where the table
      * summarizes, its answer is the trailing probe's — one look past the page
@@ -221,25 +223,24 @@ trait CanGroupRecords
             $records = $records->getRecords();
         }
 
-        /** @var list<array{record: object|array<string, mixed>, recordKey: string, key: ?string, title: string|Markup|null, description: string|Markup|null}> $rows */
+        /** @var list<array{record: object|array<string, mixed>, recordKey: string, key: ?string, title: string|Markup|null}> $rows */
         $rows = [];
 
         foreach ($records as $recordKey => $record) {
             $key = $group->getStringKey($record);
-            $title = $group->getTitle($record, $key);
 
             $rows[] = [
                 'record' => $record,
                 'recordKey' => (string) $recordKey,
                 'key' => $key,
-                'title' => $title,
-                'description' => $group->getDescription($record, $title),
+                'title' => $group->getTitle($record, $key),
             ];
         }
 
         $boundaries = [];
         $indexInGroup = 0;
         $count = count($rows);
+        $isDescribed = !$this->getTable()->isGroupsOnly();
 
         foreach ($rows as $position => $row) {
             $title = (string) $row['title'];
@@ -249,7 +250,7 @@ trait CanGroupRecords
             $boundaries[$row['recordKey']] = [
                 'key' => $row['key'],
                 'title' => $row['title'],
-                'description' => $row['description'],
+                'description' => $isDescribed && $isFirstOfGroup ? $group->getDescription($row['record'], $row['title']) : null,
                 'isFirstOfGroup' => $isFirstOfGroup,
                 'isLastOfGroup' => $position + 1 === $count
                     ? $this->closesTrailingTableRecordGroup($row['record'])

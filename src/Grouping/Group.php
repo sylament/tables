@@ -441,6 +441,8 @@ class Group extends Component
             ? $this->evaluateForRecord($this->getTitleFromRecordUsing, $record)
             : $this->readColumn($record);
 
+        $title = $this->renderTemplate($title);
+
         if ($title instanceof HasLabel) {
             $title = $this->translateText($title->getLabel());
         } elseif ($title instanceof TranslatableInterface) {
@@ -632,6 +634,8 @@ class Group extends Component
 
     private function toRenderable(mixed $value): string|Markup|null
     {
+        $value = $this->renderTemplate($value);
+
         if ($value instanceof TranslatableInterface) {
             $value = $this->translateText($value);
         }

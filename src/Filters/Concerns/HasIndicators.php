@@ -17,9 +17,9 @@ use function Sylament\Support\wrap;
 trait HasIndicators
 {
     /**
-     * @var array<Indicator|string|Markup|TranslatableInterface>|Indicator|string|Markup|TranslatableInterface|Closure|null
+     * @var array<Indicator|string|Markup|Template|TranslatableInterface>|Indicator|string|Markup|Template|TranslatableInterface|Closure|null
      */
-    protected array|Indicator|string|Markup|TranslatableInterface|Closure|null $indicateUsing = null;
+    protected array|Indicator|string|Markup|Template|TranslatableInterface|Closure|null $indicateUsing = null;
 
     protected Indicator|string|Markup|Template|TranslatableInterface|Closure|null $indicator = null;
 
