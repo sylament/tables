@@ -226,7 +226,7 @@ trait CanSearchRecords
      */
     public function isSearchableByColumn(): bool
     {
-        return array_any($this->getColumns(), static fn(Column $column): bool => $column->isIndividuallySearchable() && !$column->isHidden());
+        return array_any($this->getColumns(), static fn(Column $column): bool => $column->isIndividuallySearchable() && !$column->getCloneForRecord(null)->isHidden());
     }
 
     /**

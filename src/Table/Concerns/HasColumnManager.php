@@ -231,7 +231,8 @@ trait HasColumnManager
             ->icon($this->resolveIcon(TablesIconAlias::ACTIONS_COLUMN_MANAGER, 'heroicons:view-columns-20-solid'))
             ->color('gray')
             ->liveComponentClickHandlerEnabled(false)
-            ->table($this);
+            ->table($this)
+            ->authorize(true);
 
         $action = $this->evaluate($this->modifyColumnManagerTriggerActionUsing, ['action' => $action]) ?? $action;
 
@@ -254,7 +255,8 @@ trait HasColumnManager
             ->visible($this->hasDeferredColumnManager())
             ->button()
             ->defaultSize(Size::Small)
-            ->table($this);
+            ->table($this)
+            ->authorize(true);
 
         return $this->evaluate($this->modifyColumnManagerApplyActionUsing, ['action' => $action]) ?? $action;
     }

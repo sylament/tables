@@ -32,6 +32,7 @@
         "symfony/http-foundation": "^8.2",
         "symfony/polyfill-php86": "^1.37",
         "symfony/property-access": "^8.2",
+        "symfony/security-core": "^8.2",
         "symfony/service-contracts": "^3.6",
         "symfony/string": "^8.2",
         "symfony/translation": "^8.2",
@@ -49,7 +50,8 @@
         "phpunit/phpunit": "The testing API in src/Testing, which only an application's test suite loads.",
         "symfony/css-selector": "The CSS filter the testing API in src/Testing reads the rendered table's records with.",
         "symfony/dom-crawler": "The rendered table the testing API in src/Testing reads records from.",
-        "symfony/maker-bundle": "The make:sylament-* makers; they register only when MakerBundle is in the kernel."
+        "symfony/maker-bundle": "The make:sylament-* makers; they register only when MakerBundle is in the kernel.",
+        "symfony/security-bundle": "The authorization checker a string ability in an editable column's authorize() asks; without it such a column throws at its first evaluation."
     },
     "autoload": {
         "psr-4": {

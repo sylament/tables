@@ -107,11 +107,9 @@ trait CanUpdateState
             ));
         }
 
-        // Security: the write is not authorization-checked, and the toolkit has
-        // no authorization layer at all; only `disabled()` is checked, by the
-        // host before it calls here. A column whose write must be restricted
-        // takes a `disabled()` closure, or the record is edited through a page
-        // or modal action the application guards itself.
+        // Security: Inline editing requires explicit `authorize()` configuration
+        // to restrict access; the host refuses the write at `isDisabled()`, which
+        // folds in `authorize()`'s denial, before it calls here.
         $this->writeStateOntoRecord($record, $state);
 
         $manager = $this->getEntityManagerForRecord($record);

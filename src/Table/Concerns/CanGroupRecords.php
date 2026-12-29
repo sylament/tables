@@ -206,7 +206,8 @@ trait CanGroupRecords
             ->icon($this->resolveIcon(TablesIconAlias::ACTIONS_GROUP, 'heroicons:rectangle-stack-20-solid'))
             ->color('gray')
             ->liveComponentClickHandlerEnabled(false)
-            ->table($this);
+            ->table($this)
+            ->authorize(true);
 
         return $this->evaluate($this->modifyGroupRecordsTriggerActionUsing, ['action' => $action]) ?? $action;
     }

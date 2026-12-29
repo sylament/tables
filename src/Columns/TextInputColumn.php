@@ -9,6 +9,7 @@ use Closure;
 use Sylament\Forms\Components\Concerns\HasExtraInputAttributes;
 use Sylament\Forms\Components\Concerns\HasStep;
 use Sylament\Support\Twig\Template;
+use Sylament\Tables\Columns\Concerns\CanBeAuthorized;
 use Sylament\Tables\Columns\Concerns\CanBeValidated;
 use Sylament\Tables\Columns\Concerns\CanUpdateState;
 use Sylament\Tables\Columns\Contracts\Editable;
@@ -17,6 +18,9 @@ use Twig\Markup;
 
 class TextInputColumn extends Column implements Editable
 {
+    // Security: Authorization is opt-in. Use `authorize()` to restrict editing.
+
+    use CanBeAuthorized;
     use CanBeValidated;
     use CanUpdateState;
     use HasExtraInputAttributes;

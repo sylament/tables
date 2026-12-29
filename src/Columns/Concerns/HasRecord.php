@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Sylament\Tables\Columns\Concerns;
 
+use stdClass;
+
 trait HasRecord
 {
     /**
@@ -21,6 +23,20 @@ trait HasRecord
         $this->record = $record;
 
         return $this;
+    }
+
+    /**
+     * @internal
+     *
+     * @param object|array<string, mixed>|null $record
+     */
+    public function getCloneForRecord(object|array|null $record, ?stdClass $rowLoop = null): static
+    {
+        $component = clone $this;
+        $component->record = $record;
+        $component->rowLoop = $rowLoop;
+
+        return $component;
     }
 
     /**

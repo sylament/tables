@@ -38,6 +38,8 @@ use Sylament\Tables\Columns\Concerns\HasRecord;
 use Sylament\Tables\Columns\Concerns\HasRowLoop;
 use Sylament\Tables\Columns\Concerns\HasTooltip;
 use Sylament\Tables\Columns\Concerns\InteractsWithTableQuery;
+use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
+use Symfony\Contracts\Service\Attribute\Required;
 
 use function Sylament\Support\blank;
 use function Symfony\Component\String\u;
@@ -75,6 +77,20 @@ class Column extends ViewComponent
     use InteractsWithTableQuery;
 
     protected string $evaluationIdentifier = 'column';
+
+    /**
+     * @internal the service `setAuthorizationChecker()` injects, null without SecurityBundle
+     */
+    protected ?AuthorizationCheckerInterface $authorizationChecker = null;
+
+    /**
+     * @internal
+     */
+    #[Required]
+    public function setAuthorizationChecker(?AuthorizationCheckerInterface $authorizationChecker = null): void
+    {
+        $this->authorizationChecker = $authorizationChecker;
+    }
 
     public static function make(?string $name = null): static
     {

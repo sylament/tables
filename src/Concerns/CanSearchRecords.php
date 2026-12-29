@@ -210,7 +210,7 @@ trait CanSearchRecords
 
             $column = $table->getColumn($columnName);
 
-            if (!$column instanceof Column || $column->isHidden() || !$column->isIndividuallySearchable()) {
+            if (!$column instanceof Column || $column->getCloneForRecord(null)->isHidden() || !$column->isIndividuallySearchable()) {
                 continue;
             }
 
@@ -269,7 +269,7 @@ trait CanSearchRecords
 
             $column = $table->getColumn($columnName);
 
-            if (!$column instanceof Column || $column->isHidden() || !$column->isIndividuallySearchable()) {
+            if (!$column instanceof Column || $column->getCloneForRecord(null)->isHidden() || !$column->isIndividuallySearchable()) {
                 continue;
             }
 
@@ -313,7 +313,7 @@ trait CanSearchRecords
             $searchExpression = $query->expr()->orX();
 
             foreach ($table->getColumns() as $column) {
-                if ($column->isHidden()) {
+                if ($column->getCloneForRecord(null)->isHidden()) {
                     continue;
                 }
 

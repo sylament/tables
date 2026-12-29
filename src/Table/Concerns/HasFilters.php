@@ -352,7 +352,8 @@ trait HasFilters
             ->icon($this->resolveIcon(TablesIconAlias::ACTIONS_FILTER, 'heroicons:funnel-20-solid'))
             ->color('gray')
             ->liveComponentClickHandlerEnabled(false)
-            ->table($this);
+            ->table($this)
+            ->authorize(true);
 
         $action = $this->evaluate($this->modifyFiltersTriggerActionUsing, ['action' => $action]) ?? $action;
 
@@ -375,7 +376,8 @@ trait HasFilters
             ->visible($this->hasDeferredFilters())
             ->button()
             ->defaultSize(Size::Small)
-            ->table($this);
+            ->table($this)
+            ->authorize(true);
 
         return $this->evaluate($this->modifyFiltersApplyActionUsing, ['action' => $action]) ?? $action;
     }
@@ -394,7 +396,8 @@ trait HasFilters
             ->icon($this->resolveIcon(TablesIconAlias::FILTERS_REMOVE_ALL_BUTTON, 'heroicons:x-mark-20-solid'))
             ->color('gray')
             ->defaultSize(Size::Small)
-            ->table($this);
+            ->table($this)
+            ->authorize(true);
 
         $action = $this->evaluate($this->modifyFiltersRemoveAllActionUsing, ['action' => $action]) ?? $action;
 
